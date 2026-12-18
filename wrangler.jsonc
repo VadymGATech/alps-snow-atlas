@@ -1,0 +1,13 @@
+// Cloudflare Worker config: the static site plus the Open-Meteo pass-through (worker/index.js).
+// Deploy with: npx wrangler@4 deploy
+{
+  "name": "alps-snow-atlas",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-10-19",
+  "assets": {
+    "directory": ".",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*", "/sw.js"]   // sw.js gets the deploy's version stamped in
+  },
+  "version_metadata": { "binding": "VERSION" }
+}

@@ -1,0 +1,12 @@
+.git
+.gitignore
+.assetsignore
+.wrangler
+.dev.vars
+.claude
+wrangler.jsonc
+worker
+tools
+README.md
+.venv
+widget

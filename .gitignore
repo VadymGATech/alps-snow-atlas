@@ -1,0 +1,10 @@
+.DS_Store
+.vercel
+.wrangler
+.dev.vars
+tools/.cache
+.venv
+__pycache__
+.claude/settings.local.json
+logos/
+widget/

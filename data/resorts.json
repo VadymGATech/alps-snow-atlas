@@ -1,0 +1,79 @@
+{
+ "what": "Alps resorts: forecast point, time zone, heights and links. Placeholders until the real list is chosen.",
+ "sources": {
+  "point": "Halfway between base and peak along the main lift line, height from AWS Terrain Tiles (Terrarium) at zoom 13",
+  "heights": "Each resort's own published base and top lift heights",
+  "avalanche": "EAWS micro-region containing the forecast point (data/eaws_alps.geojson)"
+ },
+ "resorts": [
+  {
+   "id": "chamonix",
+   "name": "Chamonix",
+   "canyon": "Grands Montets · France",
+   "tz": "Europe/Paris",
+   "point": {
+    "lat": 45.9612,
+    "lon": 6.9462,
+    "ft": 7434
+   },
+   "opening": null,
+   "site": "https://www.chamonix.net",
+   "cams": {
+    "page": "https://www.chamonix.net/english/webcams",
+    "youtube": []
+   },
+   "avalanche": {
+    "region": "FR-03",
+    "name": "Mont-Blanc"
+   },
+   "base_ft": 4052,
+   "peak_ft": 10745
+  },
+  {
+   "id": "stanton",
+   "name": "St. Anton",
+   "canyon": "Arlberg · Austria",
+   "tz": "Europe/Vienna",
+   "point": {
+    "lat": 47.1445,
+    "lon": 10.2387,
+    "ft": 6736
+   },
+   "opening": null,
+   "site": "https://www.stantonamarlberg.com",
+   "cams": {
+    "page": "https://www.stantonamarlberg.com/en/webcams",
+    "youtube": []
+   },
+   "avalanche": {
+    "region": "AT-07-07",
+    "name": "Lechtal Alps West"
+   },
+   "base_ft": 4278,
+   "peak_ft": 9222
+  },
+  {
+   "id": "zermatt",
+   "name": "Zermatt",
+   "canyon": "Matterhorn · Switzerland",
+   "tz": "Europe/Zurich",
+   "point": {
+    "lat": 45.968,
+    "lon": 7.737,
+    "ft": 9026
+   },
+   "opening": null,
+   "site": "https://www.zermatt.ch",
+   "cams": {
+    "page": "https://www.zermatt.ch/en/Media/Webcams",
+    "youtube": []
+   },
+   "avalanche": {
+    "region": "CH-4224",
+    "name": "Monte Rosa"
+   },
+   "base_ft": 5315,
+   "peak_ft": 12740
+  }
+ ]
+}

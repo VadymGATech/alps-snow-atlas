@@ -1,0 +1,60 @@
+# Alps Snow Atlas
+
+A phone app (installable web app) for skiing in the Alps: snow forecasts for chosen resorts, today's
+European avalanche danger, and a 3D slope map. Built on [Wasatch BC Atlas](https://github.com/skitech007/wasatch-bc-atlas)
+by its author, MIT licensed, adapted from the Central Wasatch to the Alps. Static site with no build step.
+
+## Run locally
+
+```bash
+python3 -m http.server 8080
+```
+
+Then open http://localhost:8080 (the short page addresses like `/resorts` need the Worker or `npx wrangler@4 dev`).
+
+## What changed from the Wasatch original
+
+- **Resorts** (`data/resorts.json`): placeholders for now (Chamonix, St. Anton, Zermatt). Each has a forecast point
+  halfway between base and top, its time zone and its EAWS avalanche region. Add one by copying an entry, then run
+  `python3 tools/resort_relief.py` for its card picture.
+- **Forecast models** (`forecast-data.js`): MeteoSwiss ICON-CH1/CH2, Météo-France AROME/ARPEGE, DWD ICON-D2/EU/global,
+  ECMWF IFS HRES and GFS, blended; ECMWF and GFS ensembles for days 5–15 and the ranges. No NWS, SNOTEL or measured
+  per-resort corrections yet, so snow is model water × the rain/snow split and the Kuchera ratio (`snow.js`).
+  The snow level is the models' own snowfall height.
+- **Units** (`units.js`): metric by default, US units as an option on the home page. The maths inside stays in
+  inches, °F, mph and feet, as in the original.
+- **Avalanche danger** (`avalanche.js`, `risk.js`): EAWS daily levels for every Alpine micro-region from
+  avalanche.report's combined file, the level above and below the elevation line, the last 7 days, and a link to the
+  service that writes the bulletin (SLF, Météo-France, avalanche.report, the Austrian and Bavarian services, AINEVA, ARSO).
+  The map shades every region by today's level; the button shows the region under the middle of the map.
+- **Map** (`app.js`): OpenTopoMap and Esri World Imagery base maps; slope, aspect and the avalanche rose shading
+  work anywhere from AWS Terrain Tiles. The rose's elevation bands are 2,000 m and 2,600 m.
+- **Not ported yet**: tours, slide paths, ATES and runout layers, low-angle mode (needs runout data), live cams on
+  the page (each resort links to its cam page), observed snow, powder alerts and the accuracy scorecard.
+- **Worker** (`worker/index.js`): serves the site and passes Open-Meteo requests for the resorts' points through
+  Cloudflare's cache, as the original did.
+
+## Deploy
+
+```bash
+npx wrangler@4 deploy
+```
+
+## Data sources
+
+| Data | Source |
+|---|---|
+| Elevation, slope, aspect | AWS Terrain Tiles (Terrarium), calculated in the browser |
+| Base maps | OpenTopoMap (OpenStreetMap data, CC-BY-SA); Esri World Imagery |
+| Forecast models | Open-Meteo forecast and ensemble APIs, fetched live |
+| Avalanche danger | EAWS member services via static.avalanche.report/eaws_bulletins (daily max level per micro-region) |
+| Avalanche regions | EAWS micro-regions, gitlab.com/eaws/eaws-regions (CC0), simplified by `tools/eaws_regions.py` |
+| Resort card backgrounds | Shaded relief from AWS Terrain Tiles (`tools/resort_relief.py`) |
+| Red-flag thresholds | avalanche.org "Loading / Loading Rate"; Avalanche Canada glossary, wind transport |
+| Tour answer (once tours exist) | Avalanche Canada's Avaluator 3.0 Trip Planner |
+
+## License
+
+The code is MIT licensed (`LICENSE`). MapLibre GL JS in `lib/` keeps its own BSD-3 licence. The files in `data/` and `tiles/` are derived from the sources in the table above and stay under those sources' terms, including OpenStreetMap data (© OpenStreetMap contributors, ODbL). Tour notes paraphrase and link the pages they came from. Resort logos are each resort's trademark, so they aren't in the repo: `logos/` is git-ignored, and without it the app shows each resort's initials instead. The home-screen app icon is Alta's own (alta.com/icons/android-chrome-512x512.png, saved as `logos/app-icon-512.png` and scaled to 192 and 180); a copy without `logos/` can point the `apple-touch-icon` links and `manifest.webmanifest` back at the plain `icon-*.png` files. The home page's Resorts and Backcountry tiles use pictures Matt supplied, also kept in `logos/`: the two photos (`tile-resorts-photo.webp`, `tile-backcountry-photo.webp`), the Alta mountain sticker (`tile-alta-sticker.png`) and the Cottonwood Canyons "Roads to Recreation" seal (`tile-cottonwood.png`), each cut out of its background; without them the tiles show their plain art.
+
+This is a planning aid, not an avalanche forecast. Check the Utah Avalanche Center and make your own decisions in the field.
