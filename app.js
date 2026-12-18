@@ -1287,6 +1287,7 @@ function showTrack(pts, me = false) {
   src.setData({ type: 'FeatureCollection', features: feats });
 }
 
+const abbr = n => { const w = n.replace(/[^\p{L}\s-]/gu, '').split(/[\s-]+/).filter(Boolean); return (w.length > 1 ? w[0][0] + w[1][0] : n.slice(0, 2)).toUpperCase(); };
 /* ---------- Resort markers: each resort's forecast point with its next 5 days of snow ---------- */
 async function loadAltaSnow() {
   let rs = [];
@@ -1295,13 +1296,25 @@ async function loadAltaSnow() {
     const marker = document.createElement('a');
     marker.className = 'alta-marker'; marker.href = `forecast?r=${encodeURIComponent(r.id)}`;
     marker.title = `${r.name} forecast point, ${U.elevTxt(r.point.ft, 1)} ${U.elevU}`;
-    marker.innerHTML = `<b class="am-mono">${esc(r.name.slice(0, 2).toUpperCase())}</b><span>${esc(r.name)}</span>`;
+    marker.innerHTML = `<b class="am-mono">${esc(abbr(r.name))}</b><span>${esc(r.name)}</span>`;
     new maplibregl.Marker({ element: marker, anchor: 'bottom' }).setLngLat([r.point.lon, r.point.lat]).addTo(map);
-    resortForecast(r.id).then(({ b }) => {
+    markers.push({ r, marker, asked: false });
+  }
+  fillMarkers();
+  map.on('moveend', fillMarkers);
+}
+// A marker's next 5 days load once it's on screen, so opening the map doesn't fetch every resort
+const markers = [];
+function fillMarkers() {
+  const bb = map.getBounds();
+  for (const m of markers) {
+    if (m.asked || !bb.contains([m.r.point.lon, m.r.point.lat])) continue;
+    m.asked = true;
+    resortForecast(m.r.id).then(({ b }) => {
       const next5 = b.days.slice(0, 5).reduce((s, d) => s + (d.snow || 0), 0);
-      marker.querySelector('span').textContent = `${r.name} ${U.snowTxt(next5)}${U.metric ? ' cm' : ''}`;
-      marker.title = `${r.name}: ${U.snowTxt(next5)}${U.metric ? ' cm' : ''} in the next 5 days. Open the full forecast.`;
-    }).catch(() => {});
+      m.marker.querySelector('span').textContent = `${m.r.name} ${U.snowTxt(next5)}${U.metric ? ' cm' : ''}`;
+      m.marker.title = `${m.r.name}: ${U.snowTxt(next5)}${U.metric ? ' cm' : ''} in the next 5 days. Open the full forecast.`;
+    }).catch(() => { m.asked = false; });
   }
 }
 

@@ -14,8 +14,9 @@ Then open http://localhost:8080 (the short page addresses like `/resorts` need t
 
 ## What changed from the Wasatch original
 
-- **Resorts** (`data/resorts.json`): placeholders for now (Chamonix, St. Anton, Zermatt). Each has a forecast point
-  halfway between base and top, its time zone and its EAWS avalanche region. Add one by copying an entry, then run
+- **Resorts** (`data/resorts.json`): 24 resorts covered by Vadym's pass partners (Verbier 4 Vallées, Espace San
+  Bernardo, AlpsPass, Compagnie du Mont Blanc, Montgenèvre and all of the Portes du Soleil), grouped by pass with the
+  pass days on each card. Each has a forecast point halfway between base and top, its time zone and its EAWS region. Add one by copying an entry, then run
   `python3 tools/resort_relief.py` for its card picture.
 - **Forecast models** (`forecast-data.js`): MeteoSwiss ICON-CH1/CH2, Météo-France AROME/ARPEGE, DWD ICON-D2/EU/global,
   ECMWF IFS HRES and GFS, blended; ECMWF and GFS ensembles for days 5–15 and the ranges. No NWS, SNOTEL or measured

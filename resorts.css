@@ -40,3 +40,8 @@
 @keyframes pow-snow { to { background-position: 10px 180px, 10px 180px, -6px 120px, -6px 120px, 4px 90px, 4px 90px; } }
 @media (prefers-reduced-motion: reduce) { .rcard .tl-col.pow::after { animation: none; } }
 :root[data-theme="glare"] .rcard.nx::before, :root[data-theme="glare"] .rcard .tl-col.pow::after { display: none; }
+
+/* Alps: pass groups and each resort's pass days */
+.rgroup { margin: 22px 4px 8px; font-size: var(--fs-sm, 14px); font-weight: 800; color: var(--muted); }
+.rgroup:first-child { margin-top: 6px; }
+.rc-pass { display: block; margin-top: 2px; color: var(--text, #e8f1ff); opacity: .8; }

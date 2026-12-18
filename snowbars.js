@@ -107,7 +107,9 @@ addEventListener('resize', fitStrips);
 // (logos/ is git-ignored: the logos are the resorts' trademarks, so they aren't in the open repo)
 const INITIALS = { alta: 'AL', snowbird: 'SB', brighton: 'BR', solitude: 'SO', palisades: 'PT' };
 const AREA = { 'Little Cottonwood': 'lcc', 'Big Cottonwood': 'bcc' };
-const resortBadge = r => `<span class="rbadge ${AREA[r.canyon] || 'other'}" aria-hidden="true">${INITIALS[r.id] || r.name.slice(0, 2).toUpperCase()}${r.logo ? `<img src="${r.logo}" alt="" onerror="this.remove()">` : ''}</span>`;
+// Two letters from the name: the first letters of its first two words (La Rosière LR), or its first two
+const initials = n => { const w = n.replace(/[^\p{L}\s-]/gu, '').split(/[\s-]+/).filter(Boolean); return (w.length > 1 ? w[0][0] + w[1][0] : n.slice(0, 2)).toUpperCase(); };
+const resortBadge = r => `<span class="rbadge ${AREA[r.canyon] || 'other'}" aria-hidden="true">${INITIALS[r.id] || initials(r.name)}${r.logo ? `<img src="${r.logo}" alt="" onerror="this.remove()">` : ''}</span>`;
 
 const snowLegend = () => `<div class="sb-legend"><span><i class="t-snow"></i>Snow</span><span><i class="t-mix"></i>Mix</span><span><i class="t-rain"></i>Rain</span><span><i class="t-pow"></i>${U.powderTxt()}+ day</span><span class="sb-unit">${U.snowName}</span></div>`;
 

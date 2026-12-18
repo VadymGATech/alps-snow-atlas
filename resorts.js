@@ -33,14 +33,19 @@ function render() {
   // A card redrawn when its forecast arrives keeps where its strip was swiped to
   const at = {};
   $('list').querySelectorAll('.st-scroll.has-past[data-opened]').forEach(s => { at[s.closest('.rcard').dataset.id] = s.scrollLeft; });
+  // Starred first, then the pass groups in the list's order, each under its name
+  let lastGroup = null;
   $('list').innerHTML = order().map(r => {
     const star = f.includes(r.id);
+    const g = star ? 'Starred' : r.group || '';
+    const head = g !== lastGroup ? `<h2 class="rgroup">${esc(g)}</h2>` : '';
+    lastGroup = g;
     const opening = r.opening && r.opening > today ? `Opens ${shortDate(r.opening)}` : '';
-    return `<article class="rcard nx${powSoon(r) ? ' pow' : ''}" data-id="${r.id}" style="--relief:url('img/relief/${r.id}.jpg')">
+    return `${head}<article class="rcard nx${powSoon(r) ? ' pow' : ''}" data-id="${r.id}" style="--relief:url('img/relief/${r.id}.jpg')">
       <a class="rc-link" href="forecast?r=${r.id}" aria-label="${esc(r.name)} full forecast"></a>
       <header>
         ${resortBadge(r)}
-        <div class="rc-name"><div class="rc-title"><h2>${esc(r.name)}</h2>${opening ? `<span class="pill warn">${opening}</span>` : ''}</div><p>${U.elevTxt(r.point.ft, 1)} ${U.elevU} · ${esc(r.canyon)}</p></div>
+        <div class="rc-name"><div class="rc-title"><h2>${esc(r.name)}</h2>${opening ? `<span class="pill warn">${opening}</span>` : ''}</div><p>${U.elevTxt(r.point.ft, 1)} ${U.elevU} · ${esc(r.canyon)}${r.pass_days ? `<span class="rc-pass">${esc(r.pass_days)}</span>` : ''}</p></div>
         <button class="icon-btn star${star ? ' on' : ''}" data-star="${r.id}" aria-pressed="${star}" aria-label="${star ? 'Unstar' : 'Star'} ${esc(r.name)}">${ICON.star}</button>
       </header>
       ${cardBody(r)}
@@ -56,16 +61,29 @@ async function load(force) {
   try { resorts = await loadResorts(); } catch (e) { $('status').textContent = `Couldn't load the resort list: ${e.message}`; $('refresh').classList.remove('spin'); return; }
   if (force) resorts.forEach(r => delete got[r.id]);
   render();
-  // A saved forecast too old to reuse is drawn at once and replaced when the fresh one arrives; if
-  // that fails, the saved one stays
-  await Promise.all(resorts.map(r => fetchAll(force, r.id, s => { got[r.id] = { raw: s, b: build(s) }; render(); $('status').textContent = 'Saved forecasts · updating…'; })
-    .then(raw => { got[r.id] = { raw, b: build(raw) }; })
-    .catch(e => { if (!got[r.id]?.raw) got[r.id] = { error: e.message }; })
-    .finally(render)));
+  // Each card's forecast loads when the card comes near the screen (two dozen resorts' model runs at
+  // once would be a lot of data on a phone). A saved forecast too old to reuse is drawn at once and
+  // replaced when the fresh one arrives; if that fails, the saved one stays.
+  const asked = new Set();
+  const one = id => fetchAll(force, id, s => { got[id] = { raw: s, b: build(s) }; render(); observe(); })
+    .then(raw => { got[id] = { raw, b: build(raw) }; })
+    .catch(e => { if (!got[id]?.raw) got[id] = { error: e.message }; })
+    .finally(() => { render(); observe(); status(); });
+  io?.disconnect();
+  io = new IntersectionObserver(es => es.forEach(e => {
+    const id = e.target.dataset.id;
+    if (e.isIntersecting && !asked.has(id)) { asked.add(id); one(id); }
+  }), { rootMargin: '600px 0px' });
+  const observe = () => { io.disconnect(); $('list').querySelectorAll('.rcard').forEach(c => { if (!asked.has(c.dataset.id)) io.observe(c); }); };
+  observe();
+}
+let io = null;
+function status() {
   const ok = resorts.filter(r => got[r.id]?.raw);
   const at = Math.min(...ok.map(r => got[r.id].raw.at));
   const saved = ok.some(r => got[r.id].raw.saved);
   $('refresh').classList.remove('spin');
+  if (!ok.length) { if (!Object.keys(got).length) return; }
   $('status').innerHTML = ok.length ? `${saved ? 'Saved' : 'Updated'} ${new Date(at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}${saved ? ", couldn't update" : ''}` : 'Forecasts unavailable';
 }
 

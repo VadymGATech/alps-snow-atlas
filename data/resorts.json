@@ -1,23 +1,203 @@
 {
- "what": "Alps resorts: forecast point, time zone, heights and links. Placeholders until the real list is chosen.",
+ "what": "Vadym's Alps resorts, grouped by the pass partner that covers them: forecast point, time zone, heights, links and pass days.",
  "sources": {
-  "point": "Halfway between base and peak along the main lift line, height from AWS Terrain Tiles (Terrarium) at zoom 13",
-  "heights": "Each resort's own published base and top lift heights",
-  "avalanche": "EAWS micro-region containing the forecast point (data/eaws_alps.geojson)"
+  "point": "On the line from the village to the area's top lift station, at the height halfway between base and top, from AWS Terrain Tiles (Terrarium) at zoom 13",
+  "heights": "Approximate published base and top heights; check against each resort's own figures",
+  "avalanche": "EAWS micro-region containing the forecast point (data/eaws_alps.geojson)",
+  "pass_days": "Vadym's pass partner list, 2026-12-18"
  },
  "resorts": [
   {
-   "id": "chamonix",
-   "name": "Chamonix",
-   "canyon": "Grands Montets · France",
-   "tz": "Europe/Paris",
+   "id": "verbier",
+   "name": "Verbier",
+   "canyon": "4 Vallées · Switzerland",
+   "group": "Verbier 4 Vallées",
+   "pass_days": "5 winter days + 2 summer days",
+   "tz": "Europe/Zurich",
+   "base_ft": 4921,
+   "peak_ft": 10925,
    "point": {
-    "lat": 45.9612,
-    "lon": 6.9462,
-    "ft": 7434
+    "lat": 46.0901,
+    "lon": 7.266,
+    "ft": 7910
    },
    "opening": null,
-   "site": "https://www.chamonix.net",
+   "site": "https://www.verbier4vallees.ch",
+   "cams": {
+    "page": "https://www.verbier4vallees.ch/en/webcams",
+    "youtube": []
+   },
+   "avalanche": {
+    "region": "CH-4115",
+    "name": "Martigny-Verbier"
+   }
+  },
+  {
+   "id": "larosiere",
+   "name": "La Rosière",
+   "canyon": "Espace San Bernardo · France",
+   "group": "San Bernardo",
+   "pass_days": "5 winter days, max 1 a week (shared with La Thuile)",
+   "tz": "Europe/Paris",
+   "base_ft": 6070,
+   "peak_ft": 9186,
+   "point": {
+    "lat": 45.6639,
+    "lon": 6.8443,
+    "ft": 7635
+   },
+   "opening": null,
+   "site": "https://www.larosiere.net",
+   "cams": {
+    "page": "https://www.larosiere.net/en/webcams/",
+    "youtube": []
+   },
+   "avalanche": {
+    "region": "FR-06",
+    "name": "Haute-Tarentaise"
+   }
+  },
+  {
+   "id": "lathuile",
+   "name": "La Thuile",
+   "canyon": "Espace San Bernardo · Italy",
+   "group": "San Bernardo",
+   "pass_days": "5 winter days, max 1 a week (shared with La Rosière)",
+   "tz": "Europe/Rome",
+   "base_ft": 4728,
+   "peak_ft": 8665,
+   "point": {
+    "lat": 45.7107,
+    "lon": 6.9711,
+    "ft": 6699
+   },
+   "opening": null,
+   "site": "https://www.lathuile.it",
+   "cams": {
+    "page": "https://www.lathuile.it/en/webcam",
+    "youtube": []
+   },
+   "avalanche": {
+    "region": "IT-23-AO-15",
+    "name": "La Thuile Valley"
+   }
+  },
+  {
+   "id": "aletsch",
+   "name": "Aletsch Arena",
+   "canyon": "AlpsPass · Switzerland",
+   "group": "AlpsPass",
+   "pass_days": "3 winter days",
+   "tz": "Europe/Zurich",
+   "base_ft": 6316,
+   "peak_ft": 9413,
+   "point": {
+    "lat": 46.4105,
+    "lon": 8.0093,
+    "ft": 7835
+   },
+   "opening": null,
+   "site": "https://www.aletscharena.ch",
+   "cams": {
+    "page": "https://www.aletscharena.ch/en/webcams",
+    "youtube": []
+   },
+   "avalanche": {
+    "region": "CH-4214",
+    "name": "Riederalp"
+   }
+  },
+  {
+   "id": "adelboden",
+   "name": "Adelboden-Lenk",
+   "canyon": "AlpsPass · Switzerland",
+   "group": "AlpsPass",
+   "pass_days": "3 winter days",
+   "tz": "Europe/Zurich",
+   "base_ft": 4429,
+   "peak_ft": 7749,
+   "point": {
+    "lat": 46.5003,
+    "lon": 7.5249,
+    "ft": 6093
+   },
+   "opening": null,
+   "site": "https://www.adelboden-lenk.ch",
+   "cams": {
+    "page": "https://www.adelboden.ch/en/webcams",
+    "youtube": []
+   },
+   "avalanche": {
+    "region": "CH-1226",
+    "name": "Adelboden"
+   }
+  },
+  {
+   "id": "engelberg",
+   "name": "Engelberg-Titlis",
+   "canyon": "AlpsPass · Switzerland",
+   "group": "AlpsPass",
+   "pass_days": "3 winter days",
+   "tz": "Europe/Zurich",
+   "base_ft": 3281,
+   "peak_ft": 10623,
+   "point": {
+    "lat": 46.7938,
+    "lon": 8.421,
+    "ft": 6952
+   },
+   "opening": null,
+   "site": "https://www.titlis.ch",
+   "cams": {
+    "page": "https://www.titlis.ch/en/info/webcams",
+    "youtube": []
+   },
+   "avalanche": {
+    "region": "CH-2122",
+    "name": "Engelberg"
+   }
+  },
+  {
+   "id": "jungfrau",
+   "name": "Jungfrau",
+   "canyon": "Grindelwald-Wengen · AlpsPass",
+   "group": "AlpsPass",
+   "pass_days": "3 winter days",
+   "tz": "Europe/Zurich",
+   "base_ft": 3094,
+   "peak_ft": 8202,
+   "point": {
+    "lat": 46.5973,
+    "lon": 7.9856,
+    "ft": 5644
+   },
+   "opening": null,
+   "site": "https://www.jungfrau.ch",
+   "cams": {
+    "page": "https://www.jungfrau.ch/en-gb/live/webcams/",
+    "youtube": []
+   },
+   "avalanche": {
+    "region": "CH-1242",
+    "name": "Grindelwald"
+   }
+  },
+  {
+   "id": "cham-grandsmontets",
+   "name": "Grands Montets",
+   "canyon": "Chamonix · France",
+   "group": "Compagnie du Mont Blanc",
+   "pass_days": "6 winter days, max 1 a week (not Lognan–Grands Montets top section)",
+   "tz": "Europe/Paris",
+   "base_ft": 4052,
+   "peak_ft": 6470,
+   "point": {
+    "lat": 45.9714,
+    "lon": 6.9343,
+    "ft": 5262
+   },
+   "opening": null,
+   "site": "https://www.montblancnaturalresort.com",
    "cams": {
     "page": "https://www.chamonix.net/english/webcams",
     "youtube": []
@@ -25,55 +205,407 @@
    "avalanche": {
     "region": "FR-03",
     "name": "Mont-Blanc"
-   },
-   "base_ft": 4052,
-   "peak_ft": 10745
+   }
   },
   {
-   "id": "stanton",
-   "name": "St. Anton",
-   "canyon": "Arlberg · Austria",
-   "tz": "Europe/Vienna",
+   "id": "cham-brevent",
+   "name": "Brévent-Flégère",
+   "canyon": "Chamonix · France",
+   "group": "Compagnie du Mont Blanc",
+   "pass_days": "6 winter days, max 1 a week",
+   "tz": "Europe/Paris",
+   "base_ft": 3396,
+   "peak_ft": 8284,
    "point": {
-    "lat": 47.1445,
-    "lon": 10.2387,
-    "ft": 6736
+    "lat": 45.9316,
+    "lon": 6.8466,
+    "ft": 5853
    },
    "opening": null,
-   "site": "https://www.stantonamarlberg.com",
+   "site": "https://www.montblancnaturalresort.com",
    "cams": {
-    "page": "https://www.stantonamarlberg.com/en/webcams",
+    "page": "https://www.chamonix.net/english/webcams",
     "youtube": []
    },
    "avalanche": {
-    "region": "AT-07-07",
-    "name": "Lechtal Alps West"
-   },
-   "base_ft": 4278,
-   "peak_ft": 9222
+    "region": "FR-03",
+    "name": "Mont-Blanc"
+   }
   },
   {
-   "id": "zermatt",
-   "name": "Zermatt",
-   "canyon": "Matterhorn · Switzerland",
+   "id": "cham-balme",
+   "name": "Balme",
+   "canyon": "Le Tour-Vallorcine · France",
+   "group": "Compagnie du Mont Blanc",
+   "pass_days": "6 winter days, max 1 a week",
+   "tz": "Europe/Paris",
+   "base_ft": 4767,
+   "peak_ft": 7448,
+   "point": {
+    "lat": 45.9937,
+    "lon": 6.9488,
+    "ft": 6106
+   },
+   "opening": null,
+   "site": "https://www.montblancnaturalresort.com",
+   "cams": {
+    "page": "https://www.chamonix.net/english/webcams",
+    "youtube": []
+   },
+   "avalanche": {
+    "region": "FR-03",
+    "name": "Mont-Blanc"
+   }
+  },
+  {
+   "id": "cham-leshouches",
+   "name": "Les Houches",
+   "canyon": "Chamonix valley · France",
+   "group": "Compagnie du Mont Blanc",
+   "pass_days": "6 winter days, max 1 a week",
+   "tz": "Europe/Paris",
+   "base_ft": 3117,
+   "peak_ft": 6234,
+   "point": {
+    "lat": 45.8798,
+    "lon": 6.8019,
+    "ft": 4662
+   },
+   "opening": null,
+   "site": "https://www.leshouches.com",
+   "cams": {
+    "page": "https://www.leshouches.com/en/webcams/",
+    "youtube": []
+   },
+   "avalanche": {
+    "region": "FR-03",
+    "name": "Mont-Blanc"
+   }
+  },
+  {
+   "id": "montgenevre",
+   "name": "Montgenèvre",
+   "canyon": "Voie Lactée · France",
+   "group": "Montgenèvre",
+   "pass_days": "3 winter days",
+   "tz": "Europe/Paris",
+   "base_ft": 6102,
+   "peak_ft": 8858,
+   "point": {
+    "lat": 44.9521,
+    "lon": 6.7457,
+    "ft": 7467
+   },
+   "opening": null,
+   "site": "https://www.montgenevre.com",
+   "cams": {
+    "page": "https://www.montgenevre.com/en/webcams",
+    "youtube": []
+   },
+   "avalanche": {
+    "region": "FR-13",
+    "name": "Thabor"
+   }
+  },
+  {
+   "id": "avoriaz",
+   "name": "Avoriaz",
+   "canyon": "Portes du Soleil · France",
+   "group": "Portes du Soleil",
+   "pass_days": "Your pass days here: to be confirmed",
+   "tz": "Europe/Paris",
+   "base_ft": 5906,
+   "peak_ft": 8091,
+   "point": {
+    "lat": 46.1741,
+    "lon": 6.7765,
+    "ft": 6995
+   },
+   "opening": null,
+   "site": "https://www.portesdusoleil.com",
+   "cams": {
+    "page": "https://www.portesdusoleil.com/en/webcams",
+    "youtube": []
+   },
+   "avalanche": {
+    "region": "FR-01",
+    "name": "Chablais"
+   }
+  },
+  {
+   "id": "morzine",
+   "name": "Morzine",
+   "canyon": "Portes du Soleil · France",
+   "group": "Portes du Soleil",
+   "pass_days": "Your pass days here: to be confirmed",
+   "tz": "Europe/Paris",
+   "base_ft": 3281,
+   "peak_ft": 6562,
+   "point": {
+    "lat": 46.1749,
+    "lon": 6.7249,
+    "ft": 4915
+   },
+   "opening": null,
+   "site": "https://www.portesdusoleil.com",
+   "cams": {
+    "page": "https://www.portesdusoleil.com/en/webcams",
+    "youtube": []
+   },
+   "avalanche": {
+    "region": "FR-01",
+    "name": "Chablais"
+   }
+  },
+  {
+   "id": "lesgets",
+   "name": "Les Gets",
+   "canyon": "Portes du Soleil · France",
+   "group": "Portes du Soleil",
+   "pass_days": "Your pass days here: to be confirmed",
+   "tz": "Europe/Paris",
+   "base_ft": 3845,
+   "peak_ft": 6568,
+   "point": {
+    "lat": 46.1653,
+    "lon": 6.656,
+    "ft": 5203
+   },
+   "opening": null,
+   "site": "https://www.portesdusoleil.com",
+   "cams": {
+    "page": "https://www.portesdusoleil.com/en/webcams",
+    "youtube": []
+   },
+   "avalanche": {
+    "region": "FR-01",
+    "name": "Chablais"
+   }
+  },
+  {
+   "id": "chatel",
+   "name": "Châtel",
+   "canyon": "Portes du Soleil · France",
+   "group": "Portes du Soleil",
+   "pass_days": "Your pass days here: to be confirmed",
+   "tz": "Europe/Paris",
+   "base_ft": 3937,
+   "peak_ft": 7218,
+   "point": {
+    "lat": 46.2655,
+    "lon": 6.7984,
+    "ft": 5577
+   },
+   "opening": null,
+   "site": "https://www.portesdusoleil.com",
+   "cams": {
+    "page": "https://www.portesdusoleil.com/en/webcams",
+    "youtube": []
+   },
+   "avalanche": {
+    "region": "FR-01",
+    "name": "Chablais"
+   }
+  },
+  {
+   "id": "montriond",
+   "name": "Montriond",
+   "canyon": "Portes du Soleil · France",
+   "group": "Portes du Soleil",
+   "pass_days": "Your pass days here: to be confirmed",
+   "tz": "Europe/Paris",
+   "base_ft": 3117,
+   "peak_ft": 5906,
+   "point": {
+    "lat": 46.2089,
+    "lon": 6.6964,
+    "ft": 4508
+   },
+   "opening": null,
+   "site": "https://www.portesdusoleil.com",
+   "cams": {
+    "page": "https://www.portesdusoleil.com/en/webcams",
+    "youtube": []
+   },
+   "avalanche": {
+    "region": "FR-01",
+    "name": "Chablais"
+   }
+  },
+  {
+   "id": "saintjeandaulps",
+   "name": "Saint-Jean-d'Aulps",
+   "canyon": "Portes du Soleil · France",
+   "group": "Portes du Soleil",
+   "pass_days": "Your pass days here: to be confirmed",
+   "tz": "Europe/Paris",
+   "base_ft": 2953,
+   "peak_ft": 5906,
+   "point": {
+    "lat": 46.2345,
+    "lon": 6.6706,
+    "ft": 4423
+   },
+   "opening": null,
+   "site": "https://www.portesdusoleil.com",
+   "cams": {
+    "page": "https://www.portesdusoleil.com/en/webcams",
+    "youtube": []
+   },
+   "avalanche": {
+    "region": "FR-01",
+    "name": "Chablais"
+   }
+  },
+  {
+   "id": "abondance",
+   "name": "Abondance",
+   "canyon": "Portes du Soleil · France",
+   "group": "Portes du Soleil",
+   "pass_days": "Your pass days here: to be confirmed",
+   "tz": "Europe/Paris",
+   "base_ft": 3051,
+   "peak_ft": 5906,
+   "point": {
+    "lat": 46.2874,
+    "lon": 6.7221,
+    "ft": 4488
+   },
+   "opening": null,
+   "site": "https://www.portesdusoleil.com",
+   "cams": {
+    "page": "https://www.portesdusoleil.com/en/webcams",
+    "youtube": []
+   },
+   "avalanche": {
+    "region": "FR-01",
+    "name": "Chablais"
+   }
+  },
+  {
+   "id": "lachapelle",
+   "name": "La Chapelle-d'Abondance",
+   "canyon": "Portes du Soleil · France",
+   "group": "Portes du Soleil",
+   "pass_days": "Your pass days here: to be confirmed",
+   "tz": "Europe/Paris",
+   "base_ft": 3346,
+   "peak_ft": 5906,
+   "point": {
+    "lat": 46.2833,
+    "lon": 6.786,
+    "ft": 4623
+   },
+   "opening": null,
+   "site": "https://www.portesdusoleil.com",
+   "cams": {
+    "page": "https://www.portesdusoleil.com/en/webcams",
+    "youtube": []
+   },
+   "avalanche": {
+    "region": "FR-01",
+    "name": "Chablais"
+   }
+  },
+  {
+   "id": "champery",
+   "name": "Champéry",
+   "canyon": "Portes du Soleil · Switzerland",
+   "group": "Portes du Soleil",
+   "pass_days": "Your pass days here: to be confirmed",
    "tz": "Europe/Zurich",
+   "base_ft": 3445,
+   "peak_ft": 7470,
    "point": {
-    "lat": 45.968,
-    "lon": 7.737,
-    "ft": 9026
+    "lat": 46.1721,
+    "lon": 6.8963,
+    "ft": 5440
    },
    "opening": null,
-   "site": "https://www.zermatt.ch",
+   "site": "https://www.portesdusoleil.com",
    "cams": {
-    "page": "https://www.zermatt.ch/en/Media/Webcams",
+    "page": "https://www.portesdusoleil.com/en/webcams",
     "youtube": []
    },
    "avalanche": {
-    "region": "CH-4224",
-    "name": "Monte Rosa"
+    "region": "CH-1312",
+    "name": "Monthey-Val d'Illiez"
+   }
+  },
+  {
+   "id": "lescrosets",
+   "name": "Les Crosets-Champoussin",
+   "canyon": "Portes du Soleil · Switzerland",
+   "group": "Portes du Soleil",
+   "pass_days": "Your pass days here: to be confirmed",
+   "tz": "Europe/Zurich",
+   "base_ft": 5479,
+   "peak_ft": 7470,
+   "point": {
+    "lat": 46.1829,
+    "lon": 6.8187,
+    "ft": 6470
    },
-   "base_ft": 5315,
-   "peak_ft": 12740
+   "opening": null,
+   "site": "https://www.portesdusoleil.com",
+   "cams": {
+    "page": "https://www.portesdusoleil.com/en/webcams",
+    "youtube": []
+   },
+   "avalanche": {
+    "region": "CH-1312",
+    "name": "Monthey-Val d'Illiez"
+   }
+  },
+  {
+   "id": "morgins",
+   "name": "Morgins",
+   "canyon": "Portes du Soleil · Switzerland",
+   "group": "Portes du Soleil",
+   "pass_days": "Your pass days here: to be confirmed",
+   "tz": "Europe/Zurich",
+   "base_ft": 4429,
+   "peak_ft": 6562,
+   "point": {
+    "lat": 46.2296,
+    "lon": 6.8309,
+    "ft": 5495
+   },
+   "opening": null,
+   "site": "https://www.portesdusoleil.com",
+   "cams": {
+    "page": "https://www.portesdusoleil.com/en/webcams",
+    "youtube": []
+   },
+   "avalanche": {
+    "region": "CH-1312",
+    "name": "Monthey-Val d'Illiez"
+   }
+  },
+  {
+   "id": "torgon",
+   "name": "Torgon",
+   "canyon": "Portes du Soleil · Switzerland",
+   "group": "Portes du Soleil",
+   "pass_days": "Your pass days here: to be confirmed",
+   "tz": "Europe/Zurich",
+   "base_ft": 3609,
+   "peak_ft": 6562,
+   "point": {
+    "lat": 46.2966,
+    "lon": 6.867,
+    "ft": 5082
+   },
+   "opening": null,
+   "site": "https://www.portesdusoleil.com",
+   "cams": {
+    "page": "https://www.portesdusoleil.com/en/webcams",
+    "youtube": []
+   },
+   "avalanche": {
+    "region": "CH-1311",
+    "name": "Vouvry"
+   }
   }
  ]
 }
