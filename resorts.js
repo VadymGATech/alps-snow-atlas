@@ -123,6 +123,13 @@ $('groups').addEventListener('click', ev => {
   try { localStorage.setItem(GROUP_KEY, group); } catch { /* private mode: the choice lasts this visit */ }
   render(); observeCards(); scrollTo({ top: 0 });
 });
+$('here-btn').onclick = async () => {
+  const b = $('here-btn'), small = b.querySelector('small'), was = small.textContent;
+  if (!navigator.geolocation) { small.textContent = "This phone can't share its location."; return; }
+  small.textContent = 'Finding you…';
+  try { await locateHere(); location.href = 'forecast?r=here'; }
+  catch (e) { small.textContent = e.code === 1 ? 'Location is off for this site. Allow it in Settings › Safari › Location to use this.' : `Couldn't find you (${e.message || 'no fix'}).`; setTimeout(() => { small.textContent = was; }, 6000); }
+};
 $('refresh').onclick = () => load(true);
 $('legend').innerHTML = snowLegend();
 $('key').innerHTML = snowKey();

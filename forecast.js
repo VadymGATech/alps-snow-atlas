@@ -8,7 +8,7 @@ const r0 = v => v == null ? '–' : Math.round(v).toString();
 const in2 = v => U.waterTxt(v);
 const isPowder = v => v != null && v >= POWDER_IN - 0.5;
 const ft = v => Math.round(v).toLocaleString('en-US');
-const elevStatus = () => `Mid-mountain ${U.elevTxt(R.point.ft, 1)} ${U.elevU}`;
+const elevStatus = () => R.here ? (R.point.ft == null ? 'Your spot' : `Your spot, ${U.elevTxt(R.point.ft, 1)} ${U.elevU}`) : `Mid-mountain ${U.elevTxt(R.point.ft, 1)} ${U.elevU}`;
 const RESORT_ID = new URLSearchParams(location.search).get('r') || '';
 let R = null;   // this page's resort, from data/resorts.json
 const wind = (dir, spd) => spd == null ? '–' : `${SNOW.compass(dir)}${U.windTxt(spd)}`;
@@ -454,7 +454,8 @@ function renderHeader() {
     : '';
   renderCams();
   // Map tab: this resort on the 3D map with its pistes and lifts, then its own and its region's piste maps
-  document.querySelector('.tabs [data-tab="map"]').hidden = false;
+  document.querySelector('.tabs [data-tab="map"]').hidden = !!R.here;
+  $('s-heights').hidden = !R.base_ft;
   $('tmap').hidden = !R.trailMap;
   $('maplinks').innerHTML = `<a class="cam-link map-3d" href="backcountry?r=${encodeURIComponent(R.id)}"><span><b>${esc(R.name)} on the 3D map</b><small>Pistes, lifts and where you are</small></span>${ICON.chev || ''}</a>`
     + (R.maps || []).map(m => `<a class="cam-link" href="${esc(m.url)}" target="_blank" rel="noopener"><span><b>${esc(m.name)}</b></span>${ICON.external}</a>`).join('');
@@ -479,6 +480,7 @@ function renderCams() {
       <span class="cam-play" aria-hidden="true">${ICON.play}</span><span class="cam-name">${esc(v.name)}</span></button>`).join('');
   // Live tab: today's snow depth and open lifts and runs (skiresort.com snow report), then the cams.
   // The app is for looking ahead; this is the quick check on what's there now.
+  if (R.here) { $('cams').innerHTML = '<p class="muted">No cams or snow report for your own spot: pick a resort for those.</p>'; return; }
   const now = R.conditions ? `<a class="cam-link" href="${esc(R.conditions)}" target="_blank" rel="noopener"><span><b>Current conditions</b><small>Snow depth, open lifts and runs today</small></span>${ICON.external}</a>` : '';
   $('cams').innerHTML = now + (pics || yt
     ? `<div class="cam-grid">${pics}${yt}</div>`
@@ -587,6 +589,7 @@ document.addEventListener('focusout', hideTip);
 // ---------- top, mid and base: next 7 ski days at the three heights (mid is the main forecast) ----------
 let heightsSeq = 0;
 async function loadHeights(force) {
+  if (!R.base_ft) return;
   const seq = ++heightsSeq;
   try {
     const h = await fetchHeights(R, force);

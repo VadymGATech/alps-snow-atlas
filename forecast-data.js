@@ -152,7 +152,27 @@ async function loadResorts() {
   }))).catch(e => { resortsP = null; throw e; });
   return resortsP;
 }
-const resortById = async id => { const rs = await loadResorts(); return rs.find(r => r.id === id) || rs[0]; };
+// "My location" (resorts.html): only when tapped, the phone's position rounded to 2 decimals
+// (about 1 km), kept in this tab's sessionStorage (gone when the tab closes), never in
+// localStorage, and sent nowhere but Open-Meteo for the forecast and its height
+const HERE_KEY = 'alps.here';
+const round2 = v => Math.round(v * 100) / 100;
+async function locateHere() {
+  const pos = await new Promise((ok, no) => navigator.geolocation.getCurrentPosition(ok, no, { enableHighAccuracy: false, maximumAge: 60000, timeout: 20000 }));
+  const lat = round2(pos.coords.latitude), lon = round2(pos.coords.longitude);
+  let m = pos.coords.altitude != null ? Math.round(pos.coords.altitude / 10) * 10 : null;
+  if (m == null) m = (await getJSON(`https://api.open-meteo.com/v1/elevation?latitude=${lat}&longitude=${lon}`).catch(() => null))?.elevation?.[0] ?? null;
+  sessionStorage.setItem(HERE_KEY, JSON.stringify({ lat, lon, m: m == null ? null : Math.round(m) }));
+}
+function hereResort() {
+  let h = null;
+  try { h = JSON.parse(sessionStorage.getItem(HERE_KEY)); } catch { /* none */ }
+  if (!h) throw new Error('Tap "My location" on the Resorts page to see the forecast where you are.');
+  const elevM = h.m ?? undefined;
+  return { id: 'here', here: true, name: 'My location', canyon: 'Your position, rounded to about 1 km', tz: TZ,
+    point: { lat: h.lat, lon: h.lon, elevM, ft: elevM == null ? null : elevM * 3.28084, tz: TZ }, cams: { youtube: [] }, maps: [] };
+}
+const resortById = async id => { if (id === 'here') return hereResort(); const rs = await loadResorts(); return rs.find(r => r.id === id) || rs[0]; };
 
 // ---------- fetching ----------
 const CACHE_MIN = 20;
@@ -173,6 +193,7 @@ function omQuery(extra, point = POINT) {
     latitude: point.lat, longitude: point.lon, elevation: point.elevM, forecast_days: 16, timezone: point.tz || TZ,
     temperature_unit: 'fahrenheit', wind_speed_unit: 'mph', precipitation_unit: 'inch', ...extra,
   });
+  if (point.elevM == null) q.delete('elevation');
   return q.toString();
 }
 
@@ -207,7 +228,8 @@ async function fetchAll(force, resortId = 'alta', onSaved) {
   // v6: the calibration gained the measured snow ratio; v7: it moved to Alta's mid-mountain plot.
   // A saved copy carries its calibration, so a new one makes old copies go
   const cacheKey = `${r.id}-alps-forecast-${r.calibration?.updated || 'v1'}`;
-  if (!force) {
+  // My location is never saved to the phone (a saved forecast carries its coordinates)
+  if (!force && !r.here) {
     let c = null;
     try { c = JSON.parse(localStorage.getItem(cacheKey)); } catch { /* storage unavailable: fetch fresh */ }
     if (c?.data && Date.now() - c.at < CACHE_MIN * 60e3) return { ...c, resort: r };
@@ -239,7 +261,7 @@ async function fetchAll(force, resortId = 'alta', onSaved) {
   // which would otherwise make every open wait out its timeout again. Its readings come back with
   // the next fetch after CACHE_MIN.
   if (!Object.keys(out.errors).filter(k => !OPTIONAL.includes(k)).length) {
-    try { localStorage.setItem(cacheKey, JSON.stringify(out)); } catch { /* quota or private mode */ }
+    if (!r.here) try { localStorage.setItem(cacheKey, JSON.stringify(out)); } catch { /* quota or private mode */ }
   }
   return { ...out, resort: r };
 }
