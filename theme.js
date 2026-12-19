@@ -87,8 +87,7 @@
     welcome = /[?&]welcome\b/.test(location.search) || (!localStorage.getItem(WELCOME) && localStorage.length === 0);
     localStorage.setItem(WELCOME, '1');
   } catch { welcome = false; }
-  // Built on Wasatch BC Atlas (MIT licence), by its author for the Wasatch
-  const ORIGINAL = 'https://github.com/skitech007/wasatch-bc-atlas';
+  // Built on Wasatch BC Atlas (MIT licence); the credit is in README.md and LICENSE
   const showWelcome = () => {
     const box = document.createElement('div');
     box.className = 'welcome';
@@ -96,7 +95,6 @@
       <img src="icon-192.png" alt="" width="64" height="64">
       <h2 id="welcome-title">Alps Snow Atlas</h2>
       <p>Snow forecasts for Alpine resorts, today's European avalanche danger, and a 3D slope map. A planning aid only: read the full avalanche bulletin and make your own decisions in the field.</p>
-      <a class="welcome-donate" href="${ORIGINAL}" target="_blank" rel="noopener">Built on Wasatch BC Atlas</a>
       <button class="welcome-go" type="button">Let's go</button>
     </div>`;
     const close = () => { box.classList.add('out'); setTimeout(() => box.remove(), 200); removeEventListener('keydown', esc); };
