@@ -59,3 +59,13 @@ npx wrangler@4 deploy
 The code is MIT licensed (`LICENSE`). MapLibre GL JS in `lib/` keeps its own BSD-3 licence. The files in `data/` and `tiles/` are derived from the sources in the table above and stay under those sources' terms, including OpenStreetMap data (© OpenStreetMap contributors, ODbL). Tour notes paraphrase and link the pages they came from. Resort logos are each resort's trademark, so they aren't in the repo: `logos/` is git-ignored, and without it the app shows each resort's initials instead. The home-screen app icon is Alta's own (alta.com/icons/android-chrome-512x512.png, saved as `logos/app-icon-512.png` and scaled to 192 and 180); a copy without `logos/` can point the `apple-touch-icon` links and `manifest.webmanifest` back at the plain `icon-*.png` files. The home page's Resorts and Backcountry tiles use pictures Matt supplied, also kept in `logos/`: the two photos (`tile-resorts-photo.webp`, `tile-backcountry-photo.webp`), the Alta mountain sticker (`tile-alta-sticker.png`) and the Cottonwood Canyons "Roads to Recreation" seal (`tile-cottonwood.png`), each cut out of its background; without them the tiles show their plain art.
 
 This is a planning aid, not an avalanche forecast. Check the Utah Avalanche Center and make your own decisions in the field.
+
+## Station corrections
+
+`tools/calibrate_alps.py` compares each model's forecasts from 1–7 days before with what nearby Swiss
+SLF stations measured (study-plot new snow, IMIS air temperature) and writes
+`data/<resort>_calibration.json`: snowfall factors and model weights per lead day, and a temperature
+bias capped at ±2 °F. The SLF API only serves the last 7 days, so each run adds them to
+`data/calibration/history.json`; run it regularly (daily is best) so the corrections rest on more
+snow days. Resorts with no SLF station within 30 km and 700 m of height (La Rosière, La Thuile,
+Les Houches, Montgenèvre) use the models as they are. Station data: SLF, CC BY 4.0.

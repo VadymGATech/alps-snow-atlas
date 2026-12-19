@@ -2,8 +2,9 @@
 // maths in snow.js. Used by forecast.html (full page), resorts.html (the resort cards) and
 // backcountry.html (map panel). The resorts are in data/resorts.json; the first is the default.
 // Alps version: the Alpine models (DWD ICON, MeteoSwiss ICON-CH, Meteo-France AROME, ECMWF, GFS);
-// no NWS or SNOTEL here, and no per-resort calibration yet, so model water is used as is and snow
-// comes from the rain/snow split and the Kuchera ratio (snow.js). Internally everything stays in
+// no NWS or SNOTEL here. Resorts near a Swiss SLF station get corrections measured there
+// (tools/calibrate_alps.py: snowfall factors, model weights, temperature bias); the rest use model
+// water as is. Snow comes from the rain/snow split and the Kuchera ratio (snow.js). Internally everything stays in
 // inches, °F, mph and feet as in the original; units.js converts what the pages show.
 
 const POINT = { lat: 45.9612, lon: 6.9462, elevM: 2266, ft: 7434 };
@@ -205,7 +206,7 @@ async function fetchAll(force, resortId = 'alta', onSaved) {
   const r = await resortById(resortId);
   // v6: the calibration gained the measured snow ratio; v7: it moved to Alta's mid-mountain plot.
   // A saved copy carries its calibration, so a new one makes old copies go
-  const cacheKey = `${r.id}-alps-forecast-v1`;
+  const cacheKey = `${r.id}-alps-forecast-${r.calibration?.updated || 'v1'}`;
   if (!force) {
     let c = null;
     try { c = JSON.parse(localStorage.getItem(cacheKey)); } catch { /* storage unavailable: fetch fresh */ }
@@ -215,8 +216,8 @@ async function fetchAll(force, resortId = 'alta', onSaved) {
   const today = localKey(new Date(), r.tz).slice(0, 10);
   const pt = r.point;
   const jobs = {
-    // A resort's measured corrections, once one has been made (tools/calibrate.py); none yet in the Alps
-    ...(r.calibration ? { calib: getJSON(`data/${r.id}_calibration.json`) } : {}),
+    // A resort's measured corrections (tools/calibrate_alps.py), where it has an SLF station nearby
+    ...(r.calibration ? { calib: getJSON(`data/${r.id}_calibration.json?${r.calibration.updated}`) } : {}),
     // From yesterday, so today's ski day has its evening before (6 pm to midnight) too
     det: getForecast(omQuery({ hourly: HOURLY_VARS.join(','), models: MODELS.map(m => m.id).join(','), past_days: 1 }, pt)),
     ens: getEnsemble(omQuery({ hourly: 'precipitation,temperature_2m', models: ENSEMBLES.map(e => e.id).join(','), past_days: 1 }, pt)),

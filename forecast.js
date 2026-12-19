@@ -133,6 +133,13 @@ function centreJump() {
 
 function renderModels(b) {
   const lastDay = b.days.length;
+  // Which stations corrected this resort's forecast (tools/calibrate_alps.py), and how much they've seen so far
+  const c = b.calib, note = $('calib-note');
+  note.hidden = !c;
+  if (c) {
+    const parts = [c.snow_station && `snow from ${c.snow_station}, ${c.snow_days} snow day${c.snow_days === 1 ? '' : 's'} so far`, c.temp_station && `temperature from ${c.temp_station}`].filter(Boolean);
+    note.textContent = `Corrected against SLF stations (${parts.join('; ')}), updated ${c.updated}. Corrections stay small until more snow days are measured.`;
+  }
   const rows = MODELS.map(m => {
     const vals = b.days.map(d => d.byModel[m.id]);
     const tot = vals.reduce((s, v) => s + (v || 0), 0);
