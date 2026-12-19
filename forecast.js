@@ -527,6 +527,34 @@ document.addEventListener('focusin', ev => {
 });
 document.addEventListener('focusout', hideTip);
 
+// ---------- top, mid and base: next 7 ski days at the three heights (mid is the main forecast) ----------
+let heightsSeq = 0;
+async function loadHeights(force) {
+  const seq = ++heightsSeq;
+  try {
+    const h = await fetchHeights(R, force);
+    if (seq === heightsSeq && window.resortForecast) renderHeights(window.resortForecast, h);
+  } catch (e) {
+    if (seq === heightsSeq) $('heights').innerHTML = `<p class="muted small">Top and base unavailable right now (${esc(e.message)}).</p>`;
+  }
+}
+function renderHeights(b, h) {
+  const days = b.days.slice(0, 7);
+  const cell = d => {
+    if (!d || d.snow == null) return '<td>–</td>';
+    const t = precipType(d);
+    if (t === 'rain' && (d.water || 0) >= 0.04) return '<td class="h-rain">rain</td>';
+    const v = d.snow;
+    return `<td class="${v >= POWDER_IN - 0.5 ? 'c-pow' : ''}">${v >= 0.5 ? U.snowTxt(v) : v > 0.05 ? 'T' : '0'}${t === 'mix' && v >= 0.5 ? '<small> mix</small>' : ''}</td>`;
+  };
+  const by = rows => Object.fromEntries(rows.map(d => [d.date, d]));
+  const tot = (rows, ds) => ds.reduce((s, d) => s + (rows[d.date]?.snow || 0), 0);
+  const lines = [['Top', R.peak_ft, by(h.top)], ['Mid', R.point.ft, by(b.days)], ['Base', R.base_ft, by(h.base)]];
+  $('heights').innerHTML = `<table class="htable"><thead><tr><th></th>${days.map(d => `<th>${d.date === b.today ? 'Today' : dow(d.date)}<span>${dom(d.date)}</span></th>`).join('')}<th>7 days</th></tr></thead><tbody>
+    ${lines.map(([name, ft, rows]) => `<tr${name === 'Mid' ? ' class="h-mid"' : ''}><th>${name}<span>${U.elevTxt(ft, 1)} ${U.elevU}</span></th>${days.map(d => cell(rows[d.date])).join('')}<td class="h-tot">${U.snowTxt(tot(rows, days))}</td></tr>`).join('')}
+  </tbody></table><p class="sb-key">New snow per ski day, ${U.metric ? 'cm' : 'inches'}. Mid is the forecast above; top and base use the same models at those heights.</p>`;
+}
+
 // ---------- boot ----------
 async function load(force) {
   let saved = null;
@@ -548,6 +576,7 @@ async function load(force) {
     };
     // A saved forecast too old to reuse is drawn at once, then replaced; if the fresh one fails it stays
     show(await fetchAll(force, R.id, s => { saved = s; show(s); }));
+    loadHeights(force);
   } catch (e) {
     const off = navigator.onLine === false;
     if (saved) {

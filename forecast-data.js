@@ -244,6 +244,25 @@ async function fetchAll(force, resortId = 'alta', onSaved) {
   return { ...out, resort: r };
 }
 
+// Base and top: the same models and maths as the mid-mountain forecast, asked for at the resort's
+// base and top heights (Open-Meteo corrects temperature to the height asked for, which is what
+// decides snow or rain). Deterministic models only, so a few days out these are rougher than mid.
+async function fetchHeights(r, force) {
+  const key = `${r.id}-alps-heights-${r.calibration?.updated || 'v1'}`;
+  if (!force) {
+    try { const c = JSON.parse(localStorage.getItem(key)); if (c && Date.now() - c.at < CACHE_MIN * 60e3) return c; } catch { /* fetch fresh */ }
+  }
+  const calib = r.calibration ? await getJSON(`data/${r.id}_calibration.json?${r.calibration.updated}`).catch(() => undefined) : undefined;
+  const one = async ft => {
+    const det = await getForecast(omQuery({ hourly: HOURLY_VARS.join(','), models: MODELS.map(m => m.id).join(','), past_days: 1 }, { ...r.point, elevM: Math.round(ft * 0.3048) }));
+    return build({ data: { det, calib }, errors: {} }).days.map(d => ({ date: d.date, snow: d.snow, water: d.water, frac: d.frac }));
+  };
+  const [base, top] = await Promise.all([one(r.base_ft), one(r.peak_ft)]);
+  const out = { at: Date.now(), base, top };
+  try { localStorage.setItem(key, JSON.stringify(out)); } catch { /* quota or private mode */ }
+  return out;
+}
+
 // ---------- model maths ----------
 function build({ data, errors }) {
   const calib = data.calib;

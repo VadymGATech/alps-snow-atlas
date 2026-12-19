@@ -269,3 +269,14 @@ html.lb-open, html.lb-open body { overflow: hidden; }
 .calib-note { margin: var(--sp-3) 0 0; color: var(--muted); font-size: 12px; line-height: 1.4; }
 .cams { display: grid; gap: var(--sp-2); }
 .cam-link small { display: block; color: var(--muted); font-size: 12px; margin-top: 2px; }
+.htable { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: 14px; margin-bottom: var(--sp-2); }
+.htable th, .htable td { padding: 6px 6px; text-align: center; white-space: nowrap; }
+.htable thead th { font-size: 12px; color: var(--muted); font-weight: 600; }
+.htable th span { display: block; font-size: 11px; color: var(--muted); font-weight: 400; }
+.htable tbody th { text-align: left; font-weight: 700; }
+.htable tbody tr + tr { border-top: 1px solid var(--line); }
+.htable .h-mid { background: var(--surface-2); }
+.htable .h-tot { font-weight: 800; }
+.htable .h-rain { color: var(--c-rain); font-size: 12px; }
+.htable small { color: var(--muted); }
+.htable .c-pow { color: var(--c-pow); font-weight: 800; }
