@@ -24,7 +24,7 @@
    "opening": null,
    "site": "https://www.verbier4vallees.ch",
    "cams": {
-    "page": "https://www.verbier4vallees.ch/en/webcams",
+    "page": "https://www.bergfex.com/verbier/webcams/",
     "youtube": []
    },
    "avalanche": {
@@ -99,7 +99,7 @@
    "opening": null,
    "site": "https://www.aletscharena.ch",
    "cams": {
-    "page": "https://www.aletscharena.ch/en/webcams",
+    "page": "https://www.aletscharena.ch/en/here-now/live/webcams",
     "youtube": []
    },
    "avalanche": {
@@ -124,7 +124,7 @@
    "opening": null,
    "site": "https://www.adelboden-lenk.ch",
    "cams": {
-    "page": "https://www.adelboden.ch/en/webcams",
+    "page": "https://adelboden-lenk-kandersteg.ch/en/webcams",
     "youtube": []
    },
    "avalanche": {
@@ -274,7 +274,7 @@
    "opening": null,
    "site": "https://www.leshouches.com",
    "cams": {
-    "page": "https://www.leshouches.com/en/webcams/",
+    "page": "https://www.chamonix.net/english/webcams",
     "youtube": []
    },
    "avalanche": {
@@ -322,9 +322,9 @@
     "ft": 6995
    },
    "opening": null,
-   "site": "https://www.portesdusoleil.com",
+   "site": "https://en.portesdusoleil.com",
    "cams": {
-    "page": "https://www.portesdusoleil.com/en/webcams",
+    "page": "https://en.portesdusoleil.com/webcams/webcam-avoriaz-1800/",
     "youtube": []
    },
    "avalanche": {
@@ -347,9 +347,9 @@
     "ft": 4915
    },
    "opening": null,
-   "site": "https://www.portesdusoleil.com",
+   "site": "https://en.portesdusoleil.com",
    "cams": {
-    "page": "https://www.portesdusoleil.com/en/webcams",
+    "page": "https://en.portesdusoleil.com/webcams/webcam-morzine/",
     "youtube": []
    },
    "avalanche": {
@@ -372,9 +372,9 @@
     "ft": 5203
    },
    "opening": null,
-   "site": "https://www.portesdusoleil.com",
+   "site": "https://en.portesdusoleil.com",
    "cams": {
-    "page": "https://www.portesdusoleil.com/en/webcams",
+    "page": "https://en.portesdusoleil.com/webcams/webcam-les-gets/",
     "youtube": []
    },
    "avalanche": {
@@ -397,9 +397,9 @@
     "ft": 5577
    },
    "opening": null,
-   "site": "https://www.portesdusoleil.com",
+   "site": "https://en.portesdusoleil.com",
    "cams": {
-    "page": "https://www.portesdusoleil.com/en/webcams",
+    "page": "https://en.portesdusoleil.com/webcams/chatel-webcam/",
     "youtube": []
    },
    "avalanche": {
@@ -422,9 +422,9 @@
     "ft": 4508
    },
    "opening": null,
-   "site": "https://www.portesdusoleil.com",
+   "site": "https://en.portesdusoleil.com",
    "cams": {
-    "page": "https://www.portesdusoleil.com/en/webcams",
+    "page": "https://en.portesdusoleil.com/webcams/webcam-montriond/",
     "youtube": []
    },
    "avalanche": {
@@ -447,9 +447,9 @@
     "ft": 4423
    },
    "opening": null,
-   "site": "https://www.portesdusoleil.com",
+   "site": "https://en.portesdusoleil.com",
    "cams": {
-    "page": "https://www.portesdusoleil.com/en/webcams",
+    "page": "https://en.portesdusoleil.com/webcams/webcam-saint-jean-daulps/",
     "youtube": []
    },
    "avalanche": {
@@ -472,9 +472,9 @@
     "ft": 4488
    },
    "opening": null,
-   "site": "https://www.portesdusoleil.com",
+   "site": "https://en.portesdusoleil.com",
    "cams": {
-    "page": "https://www.portesdusoleil.com/en/webcams",
+    "page": "https://en.portesdusoleil.com/webcams/webcam-abondance/",
     "youtube": []
    },
    "avalanche": {
@@ -497,9 +497,9 @@
     "ft": 4623
    },
    "opening": null,
-   "site": "https://www.portesdusoleil.com",
+   "site": "https://en.portesdusoleil.com",
    "cams": {
-    "page": "https://www.portesdusoleil.com/en/webcams",
+    "page": "https://en.portesdusoleil.com/webcams/webcam-chapelle-dabondance-en/",
     "youtube": []
    },
    "avalanche": {
@@ -522,9 +522,9 @@
     "ft": 5440
    },
    "opening": null,
-   "site": "https://www.portesdusoleil.com",
+   "site": "https://en.portesdusoleil.com",
    "cams": {
-    "page": "https://www.portesdusoleil.com/en/webcams",
+    "page": "https://en.portesdusoleil.com/webcams/webcam-champery/",
     "youtube": []
    },
    "avalanche": {
@@ -547,9 +547,9 @@
     "ft": 6470
    },
    "opening": null,
-   "site": "https://www.portesdusoleil.com",
+   "site": "https://en.portesdusoleil.com",
    "cams": {
-    "page": "https://www.portesdusoleil.com/en/webcams",
+    "page": "https://en.portesdusoleil.com/webcams/webcam-val-dilliez-les-crosets-champoussin/",
     "youtube": []
    },
    "avalanche": {
@@ -572,9 +572,9 @@
     "ft": 5495
    },
    "opening": null,
-   "site": "https://www.portesdusoleil.com",
+   "site": "https://en.portesdusoleil.com",
    "cams": {
-    "page": "https://www.portesdusoleil.com/en/webcams",
+    "page": "https://en.portesdusoleil.com/webcams/webcam-morgins/",
     "youtube": []
    },
    "avalanche": {
@@ -597,9 +597,9 @@
     "ft": 5082
    },
    "opening": null,
-   "site": "https://www.portesdusoleil.com",
+   "site": "https://en.portesdusoleil.com",
    "cams": {
-    "page": "https://www.portesdusoleil.com/en/webcams",
+    "page": "https://en.portesdusoleil.com/webcams/webcam-torgon/",
     "youtube": []
    },
    "avalanche": {

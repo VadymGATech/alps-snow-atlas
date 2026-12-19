@@ -11,6 +11,9 @@ const FAV_KEY = 'alps.favResorts';
 const favs = () => { try { return JSON.parse(localStorage.getItem(FAV_KEY)) || []; } catch { return []; } };
 const setFavs = f => { try { localStorage.setItem(FAV_KEY, JSON.stringify(f)); } catch { /* private mode: stars just don't stick */ } };
 
+// Which pass group's resorts the list shows (chips above the list); 'All' shows every group
+const GROUP_KEY = 'alps.resortGroup';
+let group = (() => { try { return localStorage.getItem(GROUP_KEY); } catch { return null; } })();
 let resorts = [];
 const got = {};   // id -> { raw, b } or { error }
 
@@ -28,17 +31,33 @@ function cardBody(r) {
 }
 const powSoon = r => got[r.id]?.b?.days.slice(0, 5).some(d => (d.snow ?? 0) >= POWDER_IN - 0.5);
 
+function groups() {
+  const f = favs();
+  return [...(f.length ? ['Starred'] : []), ...new Set(resorts.map(r => r.group || '')), 'All'];
+}
+function renderChips() {
+  const gs = groups();
+  if (!gs.includes(group)) group = gs[0];
+  $('groups').innerHTML = gs.map(g => `<button type="button" class="rchip" data-group="${esc(g)}" aria-pressed="${g === group}">${g === 'Starred' ? ICON.star : ''}${esc(g)}</button>`).join('');
+  $('groups').querySelector('[aria-pressed="true"]')?.scrollIntoView({ block: 'nearest', inline: 'center' });
+}
+const shown = () => {
+  const f = favs();
+  return order().filter(r => group === 'All' || (group === 'Starred' ? f.includes(r.id) : r.group === group));
+};
+
 function render() {
   const f = favs(), today = localKey(new Date()).slice(0, 10);
+  renderChips();
   // A card redrawn when its forecast arrives keeps where its strip was swiped to
   const at = {};
   $('list').querySelectorAll('.st-scroll.has-past[data-opened]').forEach(s => { at[s.closest('.rcard').dataset.id] = s.scrollLeft; });
   // Starred first, then the pass groups in the list's order, each under its name
   let lastGroup = null;
-  $('list').innerHTML = order().map(r => {
+  $('list').innerHTML = shown().map(r => {
     const star = f.includes(r.id);
     const g = star ? 'Starred' : r.group || '';
-    const head = g !== lastGroup ? `<h2 class="rgroup">${esc(g)}</h2>` : '';
+    const head = group === 'All' && g !== lastGroup ? `<h2 class="rgroup">${esc(g)}</h2>` : '';
     lastGroup = g;
     const opening = r.opening && r.opening > today ? `Opens ${shortDate(r.opening)}` : '';
     return `${head}<article class="rcard nx${powSoon(r) ? ' pow' : ''}" data-id="${r.id}" style="--relief:url('img/relief/${r.id}.jpg')">
@@ -74,10 +93,10 @@ async function load(force) {
     const id = e.target.dataset.id;
     if (e.isIntersecting && !asked.has(id)) { asked.add(id); one(id); }
   }), { rootMargin: '600px 0px' });
-  const observe = () => { io.disconnect(); $('list').querySelectorAll('.rcard').forEach(c => { if (!asked.has(c.dataset.id)) io.observe(c); }); };
+  const observe = observeCards = () => { io.disconnect(); $('list').querySelectorAll('.rcard').forEach(c => { if (!asked.has(c.dataset.id)) io.observe(c); }); };
   observe();
 }
-let io = null;
+let io = null, observeCards = () => {};
 function status() {
   const ok = resorts.filter(r => got[r.id]?.raw);
   const at = Math.min(...ok.map(r => got[r.id].raw.at));
@@ -95,7 +114,14 @@ $('list').addEventListener('click', ev => {
   if (!btn) return;
   const id = btn.dataset.star, f = favs();
   setFavs(f.includes(id) ? f.filter(x => x !== id) : [...f, id]);
-  render();
+  render(); observeCards();
+});
+$('groups').addEventListener('click', ev => {
+  const b = ev.target.closest('[data-group]');
+  if (!b || b.dataset.group === group) return;
+  group = b.dataset.group;
+  try { localStorage.setItem(GROUP_KEY, group); } catch { /* private mode: the choice lasts this visit */ }
+  render(); observeCards(); scrollTo({ top: 0 });
 });
 $('refresh').onclick = () => load(true);
 $('legend').innerHTML = snowLegend();

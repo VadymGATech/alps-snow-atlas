@@ -111,8 +111,10 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;'
 const aspectLabel = a => isNaN(a) ? 'flat' : `${ASPECTS[sectorOf(a)]} (${fmt(a)}°)`;
 
 /* ---------- state ---------- */
+// Shading starts off so the pistes and lifts read clearly; once, for phones that had it on from before
+if (!store.get('shadeOff1', false)) { store.set('mode', 'none'); store.set('shadeOff1', true); }
 const state = {
-  mode: store.get('mode', 'slope') === 'safe' ? 'slope' : store.get('mode', 'slope'),
+  mode: store.get('mode', 'none') === 'safe' ? 'none' : store.get('mode', 'none'),
   mask: store.get('mask', 0),
   minSlope: store.get('minSlope', 30),
   route: store.get('route', []),
@@ -296,6 +298,11 @@ map.once('style.load', async () => {
   map.addLayer({ id: 'zones-line', type: 'line', source: 'zones', paint: { 'line-color': '#e8f1ff', 'line-width': 1.2, 'line-dasharray': [3, 2], 'line-opacity': 0.7 } });
   paintZones();
   map.addSource('zone-labels', { type: 'geojson', data: { type: 'FeatureCollection', features: zones.features.map(f => ({ type: 'Feature', properties: f.properties, geometry: { type: 'Point', coordinates: labelPoint(f) } })) } });
+  // Pistes and lifts (OpenSnowMap, from OpenStreetMap) and hiking/touring trails (Waymarked Trails)
+  map.addSource('pistes', { type: 'raster', tiles: ['https://tiles.opensnowmap.org/pistes/{z}/{x}/{y}.png'], tileSize: 256, maxzoom: 18, attribution: 'Pistes <a href="https://www.opensnowmap.org" target="_blank">OpenSnowMap</a> (CC-BY-SA)' });
+  map.addLayer({ id: 'pistes', type: 'raster', source: 'pistes', paint: { 'raster-opacity': 1, 'raster-fade-duration': 0 } });
+  map.addSource('trails', { type: 'raster', tiles: ['https://tile.waymarkedtrails.org/hiking/{z}/{x}/{y}.png'], tileSize: 256, maxzoom: 18, attribution: 'Trails <a href="https://hiking.waymarkedtrails.org" target="_blank">Waymarked Trails</a> (CC-BY-SA)' });
+  map.addLayer({ id: 'trails', type: 'raster', source: 'trails', layout: { visibility: 'none' }, paint: { 'raster-opacity': 0.9, 'raster-fade-duration': 0 } });
   map.addLayer({ id: 'zones-label', type: 'symbol', source: 'zone-labels', minzoom: 8, layout: { 'text-field': ['get', 'name'], 'text-font': ['Open Sans Semibold'], 'text-size': 13 }, paint: { 'text-color': '#cfe6ff', 'text-halo-color': '#0b1a2a', 'text-halo-width': 1.5 } });
 
   map.addSource('avy', { type: 'geojson', data: paths, generateId: true });
@@ -471,7 +478,7 @@ function bindUI() {
    Layers. Back steps up a page; on phones it rises from the bottom and drags down to close. */
 const PAGE_TITLE = { root: 'Menu', tours: 'Tours', plan: 'Tour', base: 'Base map', shade: 'Shading', rose: 'Avalanche rose', layers: 'Layers' };
 const MODE_NAME = { none: 'Off', slope: 'Slope', aspect: 'Aspect', match: 'Rose', safe: 'Low-angle' };
-const LAYER_NAME = { avypaths: 'Slide paths', ates: 'ATES', runout: 'Runout', zones: 'Danger regions' };
+const LAYER_NAME = { pistes: 'Pistes & lifts', trails: 'Trails', avypaths: 'Slide paths', ates: 'ATES', runout: 'Runout', zones: 'Danger regions' };
 let menuStack = ['root'];
 function showPage() {
   const cur = menuStack.at(-1);
@@ -581,6 +588,8 @@ function applyLayerToggles() {
   const vis = (ids, v) => ids.forEach(id => map.getLayer(id) && map.setLayoutProperty(id, 'visibility', v ? 'visible' : 'none'));
   vis(['avy-fill', 'avy-line', 'avy-label'], on('avypaths'));
   vis(['zones-fill', 'zones-line', 'zones-label'], on('zones'));
+  vis(['pistes'], on('pistes'));
+  vis(['trails'], on('trails'));
   vis(['ates'], on('ates'));
   vis(['runout'], on('runout'));
   document.getElementById('ates-key').hidden = !on('ates');

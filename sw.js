@@ -8,7 +8,7 @@
 // tiles (/tiles/) go in a third, kept across deploys too (in the shell cache a deploy wiped them):
 // bump TERRAIN when tools/terrain_wasatch.py rebuilds them, so phones drop the old ones.
 // On GitHub Pages nothing stamps a version in: bump this number with every change so phones update
-const CACHE = 'alps-shell-v4';
+const CACHE = 'alps-shell-v5';
 const TILES = 'alps-tiles-v1';
 const TERRAIN = 'alps-terrain-v1';
 const TILE_MAX = 12000;          // entries kept; the oldest go first past this
@@ -21,7 +21,7 @@ const SHELL = [
   'data/eaws_alps.geojson', 'data/uac_routes.json', 'data/tours.geojson', 'data/nhd_streams.geojson',
   'lib/maplibre-gl-5.24.0.js', 'lib/maplibre-gl-5.24.0.css',
 ];
-const isTile = u => /^[abc]\.tile\.opentopomap\.org$/.test(u.hostname) || u.hostname === 'server.arcgisonline.com' || u.hostname === 'demotiles.maplibre.org'
+const isTile = u => /^[abc]\.tile\.opentopomap\.org$/.test(u.hostname) || u.hostname === 'server.arcgisonline.com' || u.hostname === 'tiles.opensnowmap.org' || u.hostname === 'tile.waymarkedtrails.org' || u.hostname === 'demotiles.maplibre.org'
   || (u.hostname === 's3.amazonaws.com' && u.pathname.startsWith('/elevation-tiles-prod/'));
 const isTerrain = u => u.origin === location.origin && u.pathname.startsWith('/tiles/');
 

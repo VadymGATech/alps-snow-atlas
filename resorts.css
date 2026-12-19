@@ -45,3 +45,15 @@
 .rgroup { margin: 22px 4px 8px; font-size: var(--fs-sm, 14px); font-weight: 800; color: var(--muted); }
 .rgroup:first-child { margin-top: 6px; }
 .rc-pass { display: block; margin-top: 2px; color: var(--text, #e8f1ff); opacity: .8; }
+.rchips {
+  position: sticky; top: var(--topbar-h, 56px); z-index: 5; display: flex; gap: 8px; overflow-x: auto;
+  margin: 0 calc(-1 * var(--sp-4)); padding: 8px var(--sp-4); background: var(--bg, #05080d); scrollbar-width: none;
+}
+.rchips::-webkit-scrollbar { display: none; }
+.rchip {
+  flex: none; display: inline-flex; align-items: center; gap: 5px; padding: 7px 13px; border-radius: 999px;
+  border: 1px solid var(--line, #1f2a36); background: var(--btn, #111923); color: var(--text, #e8f1ff);
+  font: inherit; font-size: 14px; font-weight: 700; white-space: nowrap; cursor: pointer;
+}
+.rchip svg { width: 14px; height: 14px; }
+.rchip[aria-pressed="true"] { background: var(--accent); border-color: transparent; color: var(--accent-ink); }
