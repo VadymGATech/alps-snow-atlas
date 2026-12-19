@@ -267,3 +267,5 @@ html.lb-open, html.lb-open body { overflow: hidden; }
 .maplinks small { display: block; color: var(--muted); font-size: 12px; margin-top: 2px; }
 .maplinks .map-3d { border-color: var(--accent); }
 .calib-note { margin: var(--sp-3) 0 0; color: var(--muted); font-size: 12px; line-height: 1.4; }
+.cams { display: grid; gap: var(--sp-2); }
+.cam-link small { display: block; color: var(--muted); font-size: 12px; margin-top: 2px; }

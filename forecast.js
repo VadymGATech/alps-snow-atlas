@@ -420,9 +420,12 @@ function renderCams() {
   const yt = c.youtube.map(v => `<button class="cam" data-yt="${esc(v.id)}" aria-label="Play ${esc(v.name)} live">
       <img src="https://i.ytimg.com/vi/${esc(v.id)}/hqdefault_live.jpg" alt="" loading="lazy">
       <span class="cam-play" aria-hidden="true">${ICON.play}</span><span class="cam-name">${esc(v.name)}</span></button>`).join('');
-  $('cams').innerHTML = pics || yt
+  // Live tab: today's snow depth and open lifts and runs (skiresort.com snow report), then the cams.
+  // The app is for looking ahead; this is the quick check on what's there now.
+  const now = R.conditions ? `<a class="cam-link" href="${esc(R.conditions)}" target="_blank" rel="noopener"><span><b>Current conditions</b><small>Snow depth, open lifts and runs today</small></span>${ICON.external}</a>` : '';
+  $('cams').innerHTML = now + (pics || yt
     ? `<div class="cam-grid">${pics}${yt}</div>`
-    : `<a class="cam-link" href="${esc(c.page)}" target="_blank" rel="noopener"><span><b>${esc(R.name)} cams</b></span>${ICON.external}</a>`;
+    : `<a class="cam-link" href="${esc(c.page)}" target="_blank" rel="noopener"><span><b>${esc(R.name)} cams</b></span>${ICON.external}</a>`);
   if (!$('t-cams').hidden) loadCamTimes();
 }
 // How old each picture is, from the cam host's Last-Modified (api/camtimes); none when unknown
