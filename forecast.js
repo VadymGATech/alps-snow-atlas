@@ -389,7 +389,11 @@ function renderHeader() {
     ? `<span class="pill warn">Opens ${new Date(R.opening + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' })}</span>`
     : '';
   renderCams();
-  document.querySelector('.tabs [data-tab="map"]').hidden = !R.trailMap;
+  // Map tab: this resort on the 3D map with its pistes and lifts, then its own and its region's piste maps
+  document.querySelector('.tabs [data-tab="map"]').hidden = false;
+  $('tmap').hidden = !R.trailMap;
+  $('maplinks').innerHTML = `<a class="cam-link map-3d" href="backcountry?r=${encodeURIComponent(R.id)}"><span><b>${esc(R.name)} on the 3D map</b><small>Pistes, lifts and where you are</small></span>${ICON.chev || ''}</a>`
+    + (R.maps || []).map(m => `<a class="cam-link" href="${esc(m.url)}" target="_blank" rel="noopener"><span><b>${esc(m.name)}</b></span>${ICON.external}</a>`).join('');
   // What fell and the NWS discussion are US sources: hidden until an Alps station feed is added
   document.querySelector('.tabs [data-tab="report"]').hidden = !R.snotel;
   if (R.trailMap) { $('tm-pdf').href = R.trailMap.pdf; $('tm-pdf').innerHTML = ICON.external; Object.assign($('tm-img'), { alt: `${R.name} trail map`, width: R.trailMap.w, height: R.trailMap.h }); }
@@ -554,13 +558,13 @@ async function load(force) {
 // rather than adding history means Back still goes to the resort list ----------
 const TABS = ['snow', 'hourly', 'cams', 'map', 'report', 'models'];
 function showTab(id) {
-  if (!TABS.includes(id) || (id === 'map' && !R?.trailMap) || (id === 'report' && R && !R.snotel)) id = 'snow';
+  if (!TABS.includes(id) || (id === 'report' && R && !R.snotel)) id = 'snow';
   document.querySelectorAll('.tabs [data-tab]').forEach(t => t.setAttribute('aria-selected', t.dataset.tab === id));
   TABS.forEach(t => { $('t-' + t).hidden = t !== id; });
   if (id === 'snow') fitStrips();
   if (id === 'hourly') centreJump();
   if (id === 'cams' && R) refreshCams();
-  if (id === 'map') openMap();
+  if (id === 'map' && R?.trailMap) openMap();
 }
 document.querySelector('.tabs').addEventListener('click', ev => {
   const t = ev.target.closest('[data-tab]'); if (!t) return;

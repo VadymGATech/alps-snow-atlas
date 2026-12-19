@@ -209,7 +209,10 @@ class RotateControl {
 map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'top-right');
 map.addControl(new RotateControl(), 'top-right');
 map.addControl(new maplibregl.ScaleControl({ unit: U.metric ? 'metric' : 'imperial' }), 'bottom-right');
-map.addControl(new maplibregl.GeolocateControl({ positionOptions: { enableHighAccuracy: true } }), 'top-right');
+// Where you are: the blue dot follows you with the way the phone faces; the readout says your height,
+// the slope under you, its aspect and the nearest resort
+const geo = new maplibregl.GeolocateControl({ positionOptions: { enableHighAccuracy: true }, trackUserLocation: true, showUserHeading: true, fitBoundsOptions: { maxZoom: 15 } });
+map.addControl(geo, 'top-right');
 // The map credits start folded to their (i) button instead of covering the map
 map.once('idle', () => document.querySelector('.maplibregl-ctrl-attrib.maplibregl-compact-show')?.classList.remove('maplibregl-compact-show'));
 
@@ -416,6 +419,32 @@ map.on('mousemove', e => {
   }, 60);
 });
 map.on('mouseout', () => { readout.textContent = ''; });
+// On a phone (no hover) a tap shows the same for the tapped spot for a few seconds, then your own position again
+let tapUntil = 0, here = null, allResorts = [];
+async function pointText(lng, lat) {
+  const s = await sampleAt(lng, lat);
+  if (!s) return '';
+  const zone = state.zones && state.zones.features.find(f => inBbox([lng, lat], f.bbox) && inPolygon([lng, lat], f.geometry));
+  return `${fmt(U.metric ? s.elev : s.elev * FT)} ${U.elevU} · ${fmt(s.slope)}° · ${aspectLabel(s.aspect)}${zone ? ' · ' + zone.properties.name : ''}`;
+}
+const kmTo = (a, b) => { const R = 6371, r = Math.PI / 180, dLat = (b[1] - a[1]) * r, dLon = (b[0] - a[0]) * r; const h = Math.sin(dLat / 2) ** 2 + Math.cos(a[1] * r) * Math.cos(b[1] * r) * Math.sin(dLon / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(h)); };
+async function showHere() {
+  if (!here || Date.now() < tapUntil) return;
+  const t = await pointText(here[0], here[1]);
+  const near = allResorts.map(r => [r, kmTo(here, [r.point.lon, r.point.lat])]).sort((a, b) => a[1] - b[1])[0];
+  const nearTxt = near ? ` · ${near[1] < 1 ? 'at' : U.metric ? fmt(near[1], 1) + ' km to' : fmt(near[1] * 0.621, 1) + ' mi to'} ${near[0].name}` : '';
+  if (here && Date.now() >= tapUntil) readout.textContent = t ? `You: ${t}${nearTxt}` : '';
+}
+geo.on('geolocate', p => { here = [p.coords.longitude, p.coords.latitude]; showHere(); });
+geo.on('trackuserlocationend', () => {});
+geo.on('error', () => { here = null; });
+map.on('click', async e => {
+  if (matchMedia('(hover: hover)').matches) return;
+  tapUntil = Date.now() + 6000;
+  const t = await pointText(e.lngLat.lng, e.lngLat.lat);
+  readout.textContent = t ? `Here: ${t}` : '';
+  setTimeout(() => { if (Date.now() >= tapUntil) { if (here) showHere(); else readout.textContent = ''; } }, 6100);
+});
 
 // The EAWS region under the middle of the map: the Avalanche button shows its level (risk.js)
 function avyRegionAt() {
@@ -1301,6 +1330,10 @@ const abbr = n => { const w = n.replace(/[^\p{L}\s-]/gu, '').split(/[\s-]+/).fil
 async function loadAltaSnow() {
   let rs = [];
   try { rs = await loadResorts(); } catch { return; }
+  allResorts = rs;
+  // forecast page's "on the 3D map" link: backcountry?r=<id> opens over that resort, looking down its pistes
+  const want = new URLSearchParams(location.search).get('r'), go = rs.find(r => r.id === want);
+  if (go) map.jumpTo({ center: [go.point.lon, go.point.lat], zoom: 14, pitch: 50, bearing: 0 });
   for (const r of rs) {
     const marker = document.createElement('a');
     marker.className = 'alta-marker'; marker.href = `forecast?r=${encodeURIComponent(r.id)}`;

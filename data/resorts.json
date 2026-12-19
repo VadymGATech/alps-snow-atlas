@@ -30,7 +30,17 @@
    "avalanche": {
     "region": "CH-4115",
     "name": "Martigny-Verbier"
-   }
+   },
+   "maps": [
+    {
+     "name": "Verbier interactive map",
+     "url": "https://verbier4vallees.ch/en/useful-information/interactive-map-winter"
+    },
+    {
+     "name": "4 Vallées map",
+     "url": "https://www.skiresort.com/en/ski-resort/4-vallees-verbier-la-tzoumaz-nendaz-veysonnaz-thyon/trail-map/"
+    }
+   ]
   },
   {
    "id": "larosiere",
@@ -55,7 +65,17 @@
    "avalanche": {
     "region": "FR-06",
     "name": "Haute-Tarentaise"
-   }
+   },
+   "maps": [
+    {
+     "name": "La Rosière piste map",
+     "url": "https://www.larosiere.net/en/ski-map/"
+    },
+    {
+     "name": "Espace San Bernardo map",
+     "url": "https://www.skiresort.com/en/ski-resort/espace-san-bernardo-la-rosiere-la-thuile/trail-map/"
+    }
+   ]
   },
   {
    "id": "lathuile",
@@ -80,7 +100,13 @@
    "avalanche": {
     "region": "IT-23-AO-15",
     "name": "La Thuile Valley"
-   }
+   },
+   "maps": [
+    {
+     "name": "Espace San Bernardo map",
+     "url": "https://www.skiresort.com/en/ski-resort/espace-san-bernardo-la-rosiere-la-thuile/trail-map/"
+    }
+   ]
   },
   {
    "id": "aletsch",
@@ -105,7 +131,13 @@
    "avalanche": {
     "region": "CH-4214",
     "name": "Riederalp"
-   }
+   },
+   "maps": [
+    {
+     "name": "Aletsch Arena interactive map",
+     "url": "https://aletscharena.ch/en/winter-karte"
+    }
+   ]
   },
   {
    "id": "adelboden",
@@ -130,7 +162,13 @@
    "avalanche": {
     "region": "CH-1226",
     "name": "Adelboden"
-   }
+   },
+   "maps": [
+    {
+     "name": "Adelboden-Lenk piste map",
+     "url": "https://www.skiresort.com/en/ski-resort/adelboden-lenk-chuenisbaergli-silleren-hahnenmoos-metsch/trail-map/"
+    }
+   ]
   },
   {
    "id": "engelberg",
@@ -155,7 +193,13 @@
    "avalanche": {
     "region": "CH-2122",
     "name": "Engelberg"
-   }
+   },
+   "maps": [
+    {
+     "name": "Titlis-Engelberg piste map",
+     "url": "https://www.skiresort.com/en/ski-resort/titlis-engelberg/trail-map/"
+    }
+   ]
   },
   {
    "id": "jungfrau",
@@ -180,7 +224,13 @@
    "avalanche": {
     "region": "CH-1242",
     "name": "Grindelwald"
-   }
+   },
+   "maps": [
+    {
+     "name": "Grindelwald-Wengen piste map",
+     "url": "https://www.skiresort.com/en/ski-resort/kleine-scheidegg-maennlichen-grindelwald-wengen/trail-map/"
+    }
+   ]
   },
   {
    "id": "cham-grandsmontets",
@@ -205,7 +255,13 @@
    "avalanche": {
     "region": "FR-03",
     "name": "Mont-Blanc"
-   }
+   },
+   "maps": [
+    {
+     "name": "Chamonix valley ski maps",
+     "url": "https://www.chamonix.net/english/maps/ski-resorts"
+    }
+   ]
   },
   {
    "id": "cham-brevent",
@@ -230,7 +286,13 @@
    "avalanche": {
     "region": "FR-03",
     "name": "Mont-Blanc"
-   }
+   },
+   "maps": [
+    {
+     "name": "Chamonix valley ski maps",
+     "url": "https://www.chamonix.net/english/maps/ski-resorts"
+    }
+   ]
   },
   {
    "id": "cham-balme",
@@ -255,7 +317,13 @@
    "avalanche": {
     "region": "FR-03",
     "name": "Mont-Blanc"
-   }
+   },
+   "maps": [
+    {
+     "name": "Chamonix valley ski maps",
+     "url": "https://www.chamonix.net/english/maps/ski-resorts"
+    }
+   ]
   },
   {
    "id": "cham-leshouches",
@@ -280,7 +348,13 @@
    "avalanche": {
     "region": "FR-03",
     "name": "Mont-Blanc"
-   }
+   },
+   "maps": [
+    {
+     "name": "Chamonix valley ski maps",
+     "url": "https://www.chamonix.net/english/maps/ski-resorts"
+    }
+   ]
   },
   {
    "id": "montgenevre",
@@ -305,7 +379,13 @@
    "avalanche": {
     "region": "FR-13",
     "name": "Thabor"
-   }
+   },
+   "maps": [
+    {
+     "name": "Montgenèvre piste map",
+     "url": "https://montgenevre.com/en/winter/ski/piste-map"
+    }
+   ]
   },
   {
    "id": "avoriaz",
@@ -330,7 +410,17 @@
    "avalanche": {
     "region": "FR-01",
     "name": "Chablais"
-   }
+   },
+   "maps": [
+    {
+     "name": "Avoriaz piste maps",
+     "url": "https://www.avoriaz.com/en/discover/maps--guide/ski-area-maps/"
+    },
+    {
+     "name": "Portes du Soleil map (all resorts)",
+     "url": "https://en.portesdusoleil.com/in-winter/winter-piste-map/"
+    }
+   ]
   },
   {
    "id": "morzine",
@@ -355,7 +445,13 @@
    "avalanche": {
     "region": "FR-01",
     "name": "Chablais"
-   }
+   },
+   "maps": [
+    {
+     "name": "Portes du Soleil map (all resorts)",
+     "url": "https://en.portesdusoleil.com/in-winter/winter-piste-map/"
+    }
+   ]
   },
   {
    "id": "lesgets",
@@ -380,7 +476,17 @@
    "avalanche": {
     "region": "FR-01",
     "name": "Chablais"
-   }
+   },
+   "maps": [
+    {
+     "name": "Les Gets piste map",
+     "url": "https://www.lesgets.com/en/ski-en/les-gets-piste-map/"
+    },
+    {
+     "name": "Portes du Soleil map (all resorts)",
+     "url": "https://en.portesdusoleil.com/in-winter/winter-piste-map/"
+    }
+   ]
   },
   {
    "id": "chatel",
@@ -405,7 +511,13 @@
    "avalanche": {
     "region": "FR-01",
     "name": "Chablais"
-   }
+   },
+   "maps": [
+    {
+     "name": "Portes du Soleil map (all resorts)",
+     "url": "https://en.portesdusoleil.com/in-winter/winter-piste-map/"
+    }
+   ]
   },
   {
    "id": "montriond",
@@ -430,7 +542,13 @@
    "avalanche": {
     "region": "FR-01",
     "name": "Chablais"
-   }
+   },
+   "maps": [
+    {
+     "name": "Portes du Soleil map (all resorts)",
+     "url": "https://en.portesdusoleil.com/in-winter/winter-piste-map/"
+    }
+   ]
   },
   {
    "id": "saintjeandaulps",
@@ -455,7 +573,13 @@
    "avalanche": {
     "region": "FR-01",
     "name": "Chablais"
-   }
+   },
+   "maps": [
+    {
+     "name": "Portes du Soleil map (all resorts)",
+     "url": "https://en.portesdusoleil.com/in-winter/winter-piste-map/"
+    }
+   ]
   },
   {
    "id": "abondance",
@@ -480,7 +604,13 @@
    "avalanche": {
     "region": "FR-01",
     "name": "Chablais"
-   }
+   },
+   "maps": [
+    {
+     "name": "Portes du Soleil map (all resorts)",
+     "url": "https://en.portesdusoleil.com/in-winter/winter-piste-map/"
+    }
+   ]
   },
   {
    "id": "lachapelle",
@@ -505,7 +635,13 @@
    "avalanche": {
     "region": "FR-01",
     "name": "Chablais"
-   }
+   },
+   "maps": [
+    {
+     "name": "Portes du Soleil map (all resorts)",
+     "url": "https://en.portesdusoleil.com/in-winter/winter-piste-map/"
+    }
+   ]
   },
   {
    "id": "champery",
@@ -530,7 +666,13 @@
    "avalanche": {
     "region": "CH-1312",
     "name": "Monthey-Val d'Illiez"
-   }
+   },
+   "maps": [
+    {
+     "name": "Portes du Soleil map (all resorts)",
+     "url": "https://en.portesdusoleil.com/in-winter/winter-piste-map/"
+    }
+   ]
   },
   {
    "id": "lescrosets",
@@ -555,7 +697,13 @@
    "avalanche": {
     "region": "CH-1312",
     "name": "Monthey-Val d'Illiez"
-   }
+   },
+   "maps": [
+    {
+     "name": "Portes du Soleil map (all resorts)",
+     "url": "https://en.portesdusoleil.com/in-winter/winter-piste-map/"
+    }
+   ]
   },
   {
    "id": "morgins",
@@ -580,7 +728,13 @@
    "avalanche": {
     "region": "CH-1312",
     "name": "Monthey-Val d'Illiez"
-   }
+   },
+   "maps": [
+    {
+     "name": "Portes du Soleil map (all resorts)",
+     "url": "https://en.portesdusoleil.com/in-winter/winter-piste-map/"
+    }
+   ]
   },
   {
    "id": "torgon",
@@ -605,7 +759,13 @@
    "avalanche": {
     "region": "CH-1311",
     "name": "Vouvry"
-   }
+   },
+   "maps": [
+    {
+     "name": "Portes du Soleil map (all resorts)",
+     "url": "https://en.portesdusoleil.com/in-winter/winter-piste-map/"
+    }
+   ]
   }
  ]
 }
