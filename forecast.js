@@ -63,12 +63,69 @@ function renderPeriods(b) {
 // snow bars, wind (arrow, speed, gust), chance and snow level. Row names stay pinned on the left.
 let hourlyDay = null;
 const HX_W = 46;   // px per hour column
+// ---------- Weather: right now, daily highs and lows, an hourly chart (feels like, chance of
+// precipitation, wind) for the picked day, its rain/mix/snow and sunrise and sunset ----------
+let wxMode = (() => { try { return localStorage.getItem('alps.wxMode') || 'feels'; } catch { return 'feels'; } })();
+// Sunrise and sunset (NOAA's approximation, good to a minute or two) at the resort, in its time zone
+function sunTimes(date, lat, lon, tz) {
+  const rad = Math.PI / 180, d0 = Date.UTC(+date.slice(0, 4), +date.slice(5, 7) - 1, +date.slice(8, 10));
+  const n = Math.ceil(d0 / 864e5 + 2440587.5 - 2451545.0 + 0.0008);
+  const J = n - lon / 360, M = (357.5291 + 0.98560028 * J) % 360;
+  const C = 1.9148 * Math.sin(M * rad) + 0.02 * Math.sin(2 * M * rad) + 0.0003 * Math.sin(3 * M * rad);
+  const L = (M + C + 180 + 102.9372) % 360;
+  const T = 2451545.0 + J + 0.0053 * Math.sin(M * rad) - 0.0069 * Math.sin(2 * L * rad);
+  const dec = Math.asin(Math.sin(L * rad) * Math.sin(23.44 * rad));
+  const w = Math.acos((Math.sin(-0.833 * rad) - Math.sin(lat * rad) * Math.sin(dec)) / (Math.cos(lat * rad) * Math.cos(dec))) / rad;
+  const at = jd => new Date((jd - 2440587.5) * 864e5).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: tz });
+  return [at(T - w / 360), at(T + w / 360)];
+}
+function renderWeather(b, day, hs) {
+  // right now: this hour's blend
+  const h0 = b.hours.find(h => h.t >= b.nowKey) || b.hours[0];
+  if (h0) {
+    const [, name] = wxKind({ ...h0, isDay: hourOf(h0.t) >= 7 && hourOf(h0.t) < 17 });
+    $('now-time').textContent = `${dow(dateOf(h0.t))} ${dom(dateOf(h0.t))}, ${String(hourOf(h0.t)).padStart(2, '0')}:00`;
+    $('now').innerHTML = `<div class="wx-now">
+      <div>${wxIcon({ ...h0, isDay: hourOf(h0.t) >= 7 && hourOf(h0.t) < 17 })}<b>${U.tempTxt(h0.tempF)}</b><span>${U.tempU}</span><p>${name || ''}${h0.app != null ? `, feels like <b>${U.tempTxt(h0.app)}°</b>` : ''}</p></div>
+      <div><i class="wx-arrow" style="transform:rotate(${(h0.wd ?? 0) + 180}deg)">${ICON.arrow}</i><b>${U.windTxt(h0.ws)}</b><span>${U.windU}</span><p>${h0.wd != null ? SNOW.compass(h0.wd) : ''}${h0.wg != null ? ` gusts to <b>${U.windTxt(h0.wg)}</b>` : ''}</p></div>
+    </div>`;
+  }
+  // daily: high and low of each calendar day, the day's weather
+  $('daily').innerHTML = b.days.map(d => {
+    const t = b.hours.filter(h => dateOf(h.t) === d.date).map(h => h.tempF).filter(v => v != null);
+    const p = b.periods.find(x => x.isDay && x.date === d.date);
+    return `<button role="tab" data-day="${d.date}" aria-selected="${d.date === day}"><span>${d.date === b.today ? 'Today' : `${dow(d.date)} ${dom(d.date)}`}</span>
+      <b>${t.length ? U.tempTxt(Math.max(...t)) + '°' : '–'}</b><em>${t.length ? U.tempTxt(Math.min(...t)) + '°' : '–'}</em>${p ? wxIcon(p) : ''}</button>`;
+  }).join('');
+  $('daily').querySelector('[aria-selected="true"]')?.scrollIntoView({ block: 'nearest', inline: 'center' });
+  // the chart: one bar an hour
+  document.querySelectorAll('#wx-modes [data-mode]').forEach(x => x.setAttribute('aria-selected', String(x.dataset.mode === wxMode)));
+  const val = { feels: h => h.app, precip: h => h.chance, wind: h => h.ws }[wxMode];
+  const lab = { feels: v => U.tempTxt(v) + '°', precip: v => Math.round(v), wind: v => U.windTxt(v) }[wxMode];
+  const vs = hs.map(val).filter(v => v != null);
+  if (vs.length) {
+    const lo = wxMode === 'feels' ? Math.min(...vs) - 4 : 0, hi = Math.max(wxMode === 'precip' ? 100 : 1, ...vs);
+    $('wx-chart').innerHTML = `<div class="wx-bars wx-${wxMode}">${hs.map((h, i) => {
+      const v = val(h), ht = v == null ? 0 : Math.max(3, Math.round(80 * (v - lo) / Math.max(1, hi - lo)));
+      const cold = wxMode === 'feels' && v != null && v <= 32;
+      return `<div class="wx-b"><small>${v != null && i % 3 === 0 ? lab(v) : ''}</small><i class="${cold ? 'cold' : ''}" style="height:${ht}px"></i><span>${i % 3 === 0 ? String(hourOf(h.t)).padStart(2, '0') : ''}</span></div>`;
+    }).join('')}</div><p class="wx-unit">${{ feels: `Feels like, ${U.tempU}`, precip: 'Chance of precipitation, % (how many model runs have rain or snow that hour)', wind: `Wind, ${U.windU}` }[wxMode]}</p>`;
+  } else $('wx-chart').innerHTML = '<p class="muted small">No data for this chart on this day.</p>';
+  // rain, mix and snow over the picked day's hours
+  let rain = 0, mix = 0, snow = 0;
+  for (const h of hs) { const t = precipType(h); if (t === 'rain') rain += h.water || 0; else if (t === 'mix') mix += h.snow || 0; else if (t === 'snow') snow += h.snow || 0; }
+  $('wx-tots').innerHTML = `<div class="t-rain-b"><span>Rain</span><b>${U.waterTxt(rain)} ${U.waterU}</b></div><div class="t-mix-b"><span>Snow/rain</span><b>${U.snowTxt1(mix)} ${U.snowU}</b></div><div class="t-snow-b"><span>Snow</span><b>${U.snowTxt1(snow)} ${U.snowU}</b></div>`;
+  const [rise, set] = sunTimes(day, R.point.lat, R.point.lon, R.tz || TZ);
+  $('wx-sun').innerHTML = `${ICON.sun}<div><span>Sunrise</span><b>${rise}</b></div><div><span>Sunset</span><b>${set}</b></div>`;
+}
+
 function renderHourly(b) {
   const days = b.days.map(d => d.date);
   if (!hourlyDay || !days.includes(hourlyDay)) hourlyDay = b.today;
   $('jump').innerHTML = days.map(d => `<button role="tab" data-day="${d}" aria-selected="${d === hourlyDay}">${d === b.today ? 'Today' : dow(d) + ' ' + dom(d)}</button>`).join('');
   $('hourly-day').textContent = hourlyDay === b.today ? 'Next 24 h' : `${dow(hourlyDay)} ${dom(hourlyDay)}`;
   const hs = hourlyDay === b.today ? b.hours.filter(h => h.t >= b.nowKey).slice(0, 24) : b.hours.filter(h => dateOf(h.t) === hourlyDay);
+  renderWeather(b, hourlyDay, hs);
   if (!hs.length) { $('hourly').innerHTML = '<p class="muted">No hourly data for this day.</p>'; centreJump(); return; }
 
   const temps = hs.map(h => h.tempF).filter(v => v != null), gusts = hs.map(h => h.wg).filter(v => v != null);
@@ -615,6 +672,15 @@ document.querySelector('.tabs').addEventListener('click', ev => {
 showTab(location.hash.slice(1));
 
 $('refresh').addEventListener('click', () => load(true));
+$('daily').addEventListener('click', ev => {
+  const d = ev.target.closest('[data-day]')?.dataset.day; if (!d || !window.resortForecast) return;
+  hourlyDay = d; renderHourly(window.resortForecast);
+});
+$('wx-modes').addEventListener('click', ev => {
+  const m = ev.target.closest('[data-mode]')?.dataset.mode; if (!m || !window.resortForecast) return;
+  wxMode = m; try { localStorage.setItem('alps.wxMode', m); } catch { /* private mode */ }
+  renderHourly(window.resortForecast);
+});
 $('jump').addEventListener('click', ev => {
   const d = ev.target.closest('[data-day]')?.dataset.day; if (!d || !window.resortForecast) return;
   hourlyDay = d; renderHourly(window.resortForecast);

@@ -29,7 +29,7 @@
     </div>
   </header>
   <nav class="tabs" role="tablist" aria-label="Forecast">
-    <a href="#snow" role="tab" data-tab="snow" aria-selected="true">Snow</a><a href="#hourly" role="tab" data-tab="hourly">Hourly</a><a href="#cams" role="tab" data-tab="cams">Live</a><a href="#map" role="tab" data-tab="map" hidden>Map</a><a href="#report" role="tab" data-tab="report">Report</a><a href="#models" role="tab" data-tab="models">Models</a>
+    <a href="#snow" role="tab" data-tab="snow" aria-selected="true">Snow</a><a href="#hourly" role="tab" data-tab="hourly">Weather</a><a href="#cams" role="tab" data-tab="cams">Live</a><a href="#map" role="tab" data-tab="map" hidden>Map</a><a href="#report" role="tab" data-tab="report">Report</a><a href="#models" role="tab" data-tab="models">Models</a>
   </nav>
 
   <div id="alerts"></div>
@@ -64,6 +64,18 @@
     </div>
 
     <div class="tab-panel" id="t-hourly" role="tabpanel" hidden>
+      <section class="card wxv" id="s-weather">
+        <div class="card-head"><h2>Right now</h2><span class="muted" id="now-time"></span></div>
+        <div id="now"></div>
+        <div class="card-head wxv-h"><h2>Daily</h2><span class="muted">Tap a day</span></div>
+        <div id="daily" class="wx-days" role="tablist" aria-label="Day"></div>
+        <div id="wx-modes" class="wx-modes" role="tablist" aria-label="Chart">
+          <button data-mode="feels" role="tab">Feels like</button><button data-mode="precip" role="tab">Precip %</button><button data-mode="wind" role="tab">Wind</button>
+        </div>
+        <div id="wx-chart" class="wx-chart"></div>
+        <div id="wx-tots" class="wx-tots"></div>
+        <div id="wx-sun" class="wx-sun"></div>
+      </section>
       <section class="card" id="s-hourly">
         <div class="card-head"><h2>Hourly</h2><span class="muted" id="hourly-day"></span></div>
         <div id="jump" class="segmented" role="tablist" aria-label="Day"></div>
