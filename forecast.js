@@ -8,7 +8,7 @@ const r0 = v => v == null ? '–' : Math.round(v).toString();
 const in2 = v => U.waterTxt(v);
 const isPowder = v => v != null && v >= POWDER_IN - 0.5;
 const ft = v => Math.round(v).toLocaleString('en-US');
-const elevStatus = () => `${U.elevTxt(R.point.ft, 1)} ${U.elevU}`;
+const elevStatus = () => `Mid-mountain ${U.elevTxt(R.point.ft, 1)} ${U.elevU}`;
 const RESORT_ID = new URLSearchParams(location.search).get('r') || '';
 let R = null;   // this page's resort, from data/resorts.json
 const wind = (dir, spd) => spd == null ? '–' : `${SNOW.compass(dir)}${U.windTxt(spd)}`;
