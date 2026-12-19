@@ -257,6 +257,9 @@ button.active { background: #ffcf4a; color: #1d1600; border-color: #ffcf4a; }
 
 .sb-legend { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 11px; color: var(--muted); align-items: center; }
 .sb-legend .sb-unit { color: var(--faint); }
+.sb-key { margin: 0; font-size: 12px; line-height: 1.45; color: var(--muted); }
+.sb-key b { color: var(--text); font-weight: 700; }
+.sb-key svg { width: 12px; height: 12px; vertical-align: -1px; }
 .wx { display: inline-grid; place-items: center; width: 22px; height: 22px; color: var(--muted); }
 .wx svg { width: 22px; height: 22px; }
 .wx-snow { color: var(--c-snow); } .wx-rain { color: var(--c-rain); } .wx-clear { color: #f2b632; }

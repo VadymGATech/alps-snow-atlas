@@ -125,4 +125,5 @@ $('groups').addEventListener('click', ev => {
 });
 $('refresh').onclick = () => load(true);
 $('legend').innerHTML = snowLegend();
+$('key').innerHTML = snowKey();
 load(false);

@@ -19,7 +19,7 @@ const chanceBg = c => c == null || c < 5 ? '' : `background: color-mix(in oklab,
 // Next 15 days (snowbars.js)
 function renderSummary(b, res) {
   $('summary').innerHTML = next15(b, pastDays(res, b));
-  $('legend').innerHTML = snowLegend();
+  $('legend').innerHTML = snowKey() + snowLegend();
   fitStrips();
 }
 
