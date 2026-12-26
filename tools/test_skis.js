@@ -4,7 +4,7 @@ const read = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
 const store = {};
 globalThis.localStorage = { getItem: k => store[k] ?? null, setItem(k, v) { store[k] = v; } };
 vm.runInThisContext(['units.js', 'snow.js', 'forecast-data.js', 'daytypes.js', 'skis.js'].map(read).join('\n')
-  + ';globalThis.T = { SKI_NEEDS, skiPick, skiDetail, setSkis, mySkis };');
+  + ';globalThis.T = { PANDORA, SKI_NEEDS, skiPick, skiDetail, setSkis, mySkis };');
 
 // Three days of hours, dry, -2 °C by day and -7 °C at night unless told otherwise
 function make({ before, night, lift } = {}, date = '2027-01-10') {
@@ -36,15 +36,26 @@ for (const [need, o, one, all, date = '2027-01-10'] of CASES) {
 // Never a wider rental; how the Pandora does, and the ideal, are still said. A narrower one can be rented
 T.setSkis([pan]);
 const deep = T.skiDetail(make({ night: { snow: 0.7 } }), '2027-01-10', { name: 'Verbier' }), ice = T.skiDetail(make({ before: { water: 0.02, frac: 0 } }), '2027-01-10', { name: 'Verbier' });
-assert(deep.includes('Take your Pandora 99') && deep.includes('a bit deep for it') && deep.includes('108–118 mm') && !/Rent/.test(deep));
+assert(deep.includes('Take your Pandora 99') && deep.includes('Plenty of ski for deep pistes') && deep.includes('100–112 mm') && !/Rent/.test(deep));
 assert(ice.includes('Rent a carving ski') && ice.includes('How your Pandora 99 would ski') && ice.includes('Rental shops'));
 // Real ice is a rental day; a few cm of new snow over it isn't. A ski nobody has notes on goes by its width
 const crust = make({ before: { water: 0.02, frac: 0 }, night: { snow: 0.1 } });
 assert.strictEqual(T.skiPick(crust, '2027-01-10').own.name, 'Pandora 99');
 assert(T.skiDetail(crust, '2027-01-10').includes('where the ice shows through'));
 T.setSkis([{ name: 'Other', waist: 99 }]);
-assert(T.skiDetail(make({ night: { snow: 0.7 } }), '2027-01-10').includes('sinks deeper'));
+assert(T.skiDetail(make({ night: { snow: 0.7 } }), '2027-01-10').includes('sinks into the new snow'));
 for (const n of T.SKI_NEEDS) assert(CASES.some(c => c[0] === n.id), `no case for ${n.id}`);
+// Every kind of day compares at least four of the Pandora's traits and says what skiers think of it
+const seen = new Set();
+T.setSkis([pan]);
+for (const [, o, , , date = '2027-01-10'] of [...CASES, [0, { before: { water: 0.02, frac: 0 }, night: { snow: 0.1 } }], [0, { night: { snow: 0.3 }, lift: { tempF: 33 } }], [0, { before: { water: 0.02, frac: 0 }, lift: { tempF: 36 } }]]) {
+  const p = T.skiPick(make(o, date), date), h = T.PANDORA.how[p.need.id](p.facts);
+  assert(['Great', 'Good', 'OK', 'Weak'].includes(h.fit) && h.text && h.say && h.traits.length >= 4, p.need.id);
+  assert.strictEqual(new Set(h.traits.map(t => t[0])).size, h.traits.length);
+  for (const [id, v, why] of h.traits) assert(T.PANDORA.traits[id] && [1, 0, -1].includes(v) && why);
+  seen.add(h.text);
+}
+assert.strictEqual(seen.size, 10);
 assert.strictEqual(T.skiPick({ allHours: [], today: '2027-01-10' }, '2027-01-10'), null);
 T.setSkis([{ name: '<b>x', waist: 99 }]);
 assert(!T.skiDetail(make(), '2027-01-10').includes('<b>x'));
