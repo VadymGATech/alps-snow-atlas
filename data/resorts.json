@@ -916,43 +916,55 @@
   "what": "Snow per unit of water by air temperature while it falls, measured in the Alps; counts rain as no snow (tools/snow_ratio.py)",
   "knots": [
    [
-    15.6,
-    13.41
+    14.0,
+    12.79
    ],
    [
-    20.7,
-    11.6
+    19.4,
+    11.59
    ],
    [
-    22.3,
-    10.36
+    23.0,
+    10.74
    ],
    [
-    24.6,
-    9.43
+    25.7,
+    10.41
    ],
    [
-    27.7,
-    8.58
+    28.4,
+    10.06
    ],
    [
     30.2,
-    8.04
+    9.1
    ],
    [
-    32.5,
-    7.74
+    32.0,
+    7.07
+   ],
+   [
+    32.9,
+    4.88
+   ],
+   [
+    33.8,
+    3.38
    ],
    [
     34.7,
-    3.3
+    2.18
    ],
    [
-    40.8,
-    0.25
+    35.6,
+    1.05
+   ],
+   [
+    37.4,
+    0.0
    ]
   ],
-  "days": 80,
-  "updated": "2026-12-25"
+  "source": "MeteoSwiss manual stations: 31317 days since 2010; forecasts replayed 2025-11-15 to 2026-04-15",
+  "updated": "2026-12-26"
  }
 }
