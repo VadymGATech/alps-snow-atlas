@@ -285,18 +285,11 @@ button.active { background: #ffcf4a; color: #1d1600; border-color: #ffcf4a; }
 .dt-key b { display: block; font-size: var(--fs-md); }
 .dt-key small { display: block; font-size: var(--fs-xs); line-height: 1.35; color: var(--muted); }
 
-/* which ski to take (skis.js): blue skis are yours, orange means rent */
-/* the names under the pictures run to one or two lines; this keeps the skis level */
-.tl-col .dt { min-height: 73px; }
-.sk { --sk: var(--accent); display: flex; flex-direction: column; align-items: center; gap: 2px; width: 100%; margin-top: 7px; }
-.sk.rent, .sk-day.rent { --sk: var(--warn); }
-.sk svg { width: 28px; height: 28px; }
-.sk svg path, .sk-pic svg path { fill: var(--sk); }
-.sk svg .sk-bind, .sk-pic svg .sk-bind { fill: var(--surface); opacity: 0.75; }
-.sk span { max-width: 100%; font-size: 10.5px; font-weight: 700; line-height: 1.15; text-align: center; overflow-wrap: anywhere; color: var(--sk); }
-.sk.rough svg { opacity: 0.6; }
-.sk.rough span { opacity: 0.8; }
+/* which ski to take (skis.js), for the tapped day: blue skis are yours, orange means rent */
+.sk-pic svg path { fill: var(--sk); }
+.sk-pic svg .sk-bind { fill: var(--surface); opacity: 0.75; }
 .sk-day { --sk: var(--accent); display: flex; align-items: center; gap: var(--sp-3); padding-top: var(--sp-3); border-top: 1px solid var(--line); }
+.sk-day.rent { --sk: var(--warn); }
 .sk-pic { flex: none; display: grid; place-items: center; width: 72px; height: 72px; border-radius: 18px; background: color-mix(in srgb, var(--sk) 14%, transparent); }
 .sk-pic svg { width: 54px; height: 54px; }
 .sk-day p { margin: 0; font-size: var(--fs-sm); color: var(--muted); }
@@ -306,7 +299,7 @@ button.active { background: #ffcf4a; color: #1d1600; border-color: #ffcf4a; }
 .sk-how b { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-bottom: 2px; }
 .sk-how b span { padding: 1px 8px; border: 1px solid currentColor; border-radius: var(--r-pill); font-size: var(--fs-xs); color: var(--ok); }
 .sk-how b .ok { color: var(--accent); }
-.sk-how b .poor { color: var(--warn); }
+.sk-how b .weak { color: var(--warn); }
 .sk-ideal { margin: var(--sp-2) 0 var(--sp-3); font-size: var(--fs-sm); line-height: 1.4; color: var(--muted); }
 .sk-ideal a { display: inline-block; padding: 12px 0; margin: -12px 0; color: var(--accent); }
 .sk-mine { --sk: var(--accent); border-top: 1px solid var(--line); margin-bottom: var(--sp-3); }
