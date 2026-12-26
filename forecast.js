@@ -16,11 +16,16 @@ const wind = (dir, spd) => spd == null ? '–' : `${SNOW.compass(dir)}${U.windTx
 const chanceBg = c => c == null || c < 5 ? '' : `background: color-mix(in oklab, var(--s1) ${Math.round(c * 0.55)}%, transparent)`;
 
 // ---------- renderers ----------
-// Next 15 days (snowbars.js)
+// Next 15 days (snowbars.js), and the kind of ski day the tapped one looks like (daytypes.js)
+let typeDay = null;
 function renderSummary(b, res) {
-  $('summary').innerHTML = next15(b, pastDays(res, b));
-  $('legend').innerHTML = snowKey() + snowLegend();
+  if (!b.days.some(d => d.date === typeDay)) typeDay = b.today;
+  const at = $('summary').querySelector('.st-scroll')?.scrollLeft;   // a refresh keeps the days on screen where they were
+  $('summary').innerHTML = next15(b, pastDays(res, b), { pick: typeDay });
+  $('day-type').innerHTML = dayDetail(b, typeDay);
+  $('legend').innerHTML = snowKey() + snowLegend() + dayTypeKey();
   fitStrips();
+  if (at != null) $('summary').querySelector('.st-scroll').scrollLeft = at;
 }
 
 // Day & night as a table you swipe sideways, one column per 12 hours under its date, with the row
@@ -646,7 +651,7 @@ async function load(force) {
     }
     $('status').innerHTML = `<span class="warn">${off ? 'No signal' : 'Forecast unavailable'}</span>`;
     $('summary').innerHTML = `<div class="banner ${off ? 'info' : 'danger'}">${ICON[off ? 'wifiOff' : 'alert']}<div><b>${off ? 'No signal' : 'Forecast failed to load'}</b>${off ? 'This forecast loads when you are back in coverage.' : esc(e.message)}</div></div>`;
-    ['periods', 'hourly'].forEach(id => { $(id).innerHTML = ''; });
+    ['day-type', 'periods', 'hourly'].forEach(id => { $(id).innerHTML = ''; });
     console.error(e);
   } finally {
     $('refresh').classList.remove('spin');
@@ -675,6 +680,15 @@ document.querySelector('.tabs').addEventListener('click', ev => {
 showTab(location.hash.slice(1));
 
 $('refresh').addEventListener('click', () => load(true));
+// Tap a day in the strip to see what kind of ski day it is
+function pickDay(ev) {
+  const col = ev.target.closest('.tl-col[data-day]'); if (!col || !window.resortForecast) return;
+  typeDay = col.dataset.day;
+  document.querySelectorAll('#summary .tl-col[data-day]').forEach(c => c.setAttribute('aria-pressed', String(c === col)));
+  $('day-type').innerHTML = dayDetail(window.resortForecast, typeDay);
+}
+$('summary').addEventListener('click', pickDay);
+$('summary').addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); pickDay(ev); } });
 $('daily').addEventListener('click', ev => {
   const d = ev.target.closest('[data-day]')?.dataset.day; if (!d || !window.resortForecast) return;
   hourlyDay = d; renderHourly(window.resortForecast);
