@@ -246,21 +246,26 @@ button.active { background: #ffcf4a; color: #1d1600; border-color: #ffcf4a; }
 .tl-col.past .tl-day { color: var(--muted); }
 .tl-col.now::before { content: ""; position: absolute; left: -3px; top: 6px; bottom: 6px; border-left: 2px solid color-mix(in srgb, var(--accent) 70%, transparent); }
 
-/* what kind of ski day it looks like (daytypes.js): a small picture over its name, fainter where it's
+/* what kind of ski day it looks like (daytypes.js): a small icon over its name, fainter where it's
    a rough guess; on a resort's page the tapped day is marked and spelled out below the strip */
 .dt { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 100%; margin-top: 7px; }
-.dt-pic { display: block; width: 48px; height: 48px; object-fit: cover; border-radius: 13px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35), 0 0 0 1px var(--glass-line); }
-.dt span { font-size: 10.5px; font-weight: 700; line-height: 1.15; text-align: center; color: var(--text); }
-.dt.rough .dt-pic { opacity: 0.6; }
+.dt-ico { display: block; flex: none; width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.i-sun { color: #ffcf4d; } .i-snow { color: #8cc8ff; } .i-cloud { color: #b4c1cf; } .i-rain { color: #5cc4e8; } .i-wind { color: #7fe0cc; } .i-ice { color: #a9e6f7; } .i-leaf { color: #7ed08f; }
+.dt-ico g { stroke: currentColor; }
+.i-dot { stroke-width: 2.4; }
+:root[data-theme="glare"] .i-sun { color: #b87400; } :root[data-theme="glare"] .i-snow { color: #1467c9; } :root[data-theme="glare"] .i-cloud { color: #55626f; }
+:root[data-theme="glare"] .i-rain { color: #0a7ba6; } :root[data-theme="glare"] .i-wind { color: #00806a; } :root[data-theme="glare"] .i-ice { color: #0a84a8; } :root[data-theme="glare"] .i-leaf { color: #2c8a43; }
+.dt span { font-size: 10.5px; font-weight: 600; line-height: 1.15; text-align: center; color: var(--text); }
+.dt.rough .dt-ico { opacity: 0.6; }
 .dt.rough span { color: var(--muted); }
 .tl-col[data-day] { cursor: pointer; }
 .tl-col[data-day]:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 .tl-col[aria-pressed="true"] { background: var(--accent-soft); }
-.dt-hero { position: relative; margin-top: var(--sp-3); max-width: 480px; aspect-ratio: 5 / 2; border-radius: var(--r-md); overflow: hidden; isolation: isolate; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3); }
-.dt-hero img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.dt-hero > div { position: absolute; inset: auto 0 0; padding: 44px var(--sp-4) var(--sp-3); color: #fff; background: linear-gradient(transparent, rgba(5, 12, 24, 0.82)); }
+.dt-hero { position: relative; margin-top: var(--sp-3); max-width: 480px; aspect-ratio: 16 / 5; border-radius: var(--r-md); overflow: hidden; isolation: isolate; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3); }
+.dt-hero img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 20%; }
+.dt-hero > div { position: absolute; inset: auto 0 0; padding: 30px var(--sp-3) 10px; color: #fff; background: linear-gradient(transparent, rgba(5, 12, 24, 0.82)); }
 .dt-hero p { margin: 0; font-size: var(--fs-sm); font-weight: 650; opacity: 0.9; }
-.dt-hero h3 { margin: 0; font-family: var(--font-display); font-size: var(--fs-2xl); font-weight: 800; line-height: 1.1; letter-spacing: -0.01em; }
+.dt-hero h3 { margin: 0; font-family: var(--font-display); font-size: var(--fs-xl); font-weight: 750; line-height: 1.15; letter-spacing: -0.01em; }
 .dt-fx { position: absolute; inset: 0; pointer-events: none; }
 .dt-fx.snow { background-image: radial-gradient(circle at 14px 20px, #fff 0 1.7px, transparent 2.4px), radial-gradient(circle at 60px 64px, #fff 0 1.4px, transparent 2.1px), radial-gradient(circle at 34px 40px, rgba(255, 255, 255, 0.8) 0 1.1px, transparent 1.7px);
   background-size: 76px 90px, 76px 90px, 52px 60px; animation: dt-snow 6s linear infinite; }
@@ -281,7 +286,6 @@ button.active { background: #ffcf4a; color: #1d1600; border-color: #ffcf4a; }
 .dt-key summary { min-height: var(--tap); display: flex; align-items: center; font-size: var(--fs-sm); color: var(--accent); }
 .dt-key ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: var(--sp-3); margin: 0; padding: 0; list-style: none; }
 .dt-key li { display: flex; align-items: center; gap: var(--sp-3); }
-.dt-key .dt-pic { flex: none; }
 .dt-key b { display: block; font-size: var(--fs-md); }
 .dt-key small { display: block; font-size: var(--fs-xs); line-height: 1.35; color: var(--muted); }
 
@@ -290,8 +294,8 @@ button.active { background: #ffcf4a; color: #1d1600; border-color: #ffcf4a; }
 .sk-pic svg .sk-bind { fill: var(--surface); opacity: 0.75; }
 .sk-day { --sk: var(--accent); display: flex; align-items: center; gap: var(--sp-3); padding-top: var(--sp-3); border-top: 1px solid var(--line); }
 .sk-day.rent { --sk: var(--warn); }
-.sk-pic { flex: none; display: grid; place-items: center; width: 72px; height: 72px; border-radius: 18px; background: color-mix(in srgb, var(--sk) 14%, transparent); }
-.sk-pic svg { width: 54px; height: 54px; }
+.sk-pic { flex: none; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 13px; background: color-mix(in srgb, var(--sk) 14%, transparent); }
+.sk-pic svg { width: 32px; height: 32px; }
 .sk-day p { margin: 0; font-size: var(--fs-sm); color: var(--muted); }
 .sk-day h3 { margin: 1px 0 2px; font-size: var(--fs-xl); font-weight: 800; line-height: 1.15; }
 .sk-day small { display: block; font-size: var(--fs-sm); line-height: 1.35; color: var(--muted); }
