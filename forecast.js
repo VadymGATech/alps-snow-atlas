@@ -4,9 +4,8 @@
 // ---------- shared bits ----------
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const r0 = v => v == null ? '–' : Math.round(v).toString();
 const in2 = v => U.waterTxt(v);
-const isPowder = v => v != null && v >= POWDER_IN - 0.5;
+const isPowder = isPow;
 const ft = v => Math.round(v).toLocaleString('en-US');
 const elevStatus = () => R.here ? (R.point.ft == null ? 'Your spot' : `Your spot, ${U.elevTxt(R.point.ft, 1)} ${U.elevU}`) : `Mid-mountain ${U.elevTxt(R.point.ft, 1)} ${U.elevU}`;
 const RESORT_ID = new URLSearchParams(location.search).get('r') || '';
@@ -18,6 +17,9 @@ const chanceBg = c => c == null || c < 5 ? '' : `background: color-mix(in oklab,
 // ---------- renderers ----------
 // Next 15 days (snowbars.js), and the kind of ski day the tapped one looks like (daytypes.js)
 let typeDay = null, lastSummary = null;
+// Falling snow or rain in the day's picture runs only while it's on screen
+const fxSeen = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('seen', e.isIntersecting)));
+new MutationObserver(() => { fxSeen.disconnect(); document.querySelectorAll('#day-type .dt-fx').forEach(e => fxSeen.observe(e)); }).observe($('day-type'), { childList: true });
 function renderSummary(b, res) {
   lastSummary = [b, res];
   if (!b.days.some(d => d.date === typeDay)) typeDay = b.today;
@@ -25,7 +27,7 @@ function renderSummary(b, res) {
   $('summary').innerHTML = next15(b, pastDays(res, b), { pick: typeDay });
   $('day-type').innerHTML = dayDetail(b, typeDay);
   $('ski-pick').innerHTML = skiDetail(b, typeDay, R);
-  $('legend').innerHTML = snowKey() + snowLegend() + dayTypeKey();
+  $('legend').innerHTML = snowKey(R.point.ft == null ? 'where you are' : `${U.elevTxt(R.point.ft, 1)} ${U.elevU}`) + snowLegend() + dayTypeKey();
   fitStrips();
   if (at != null) $('summary').querySelector('.st-scroll').scrollLeft = at;
 }
@@ -88,14 +90,16 @@ function sunTimes(date, lat, lon, tz) {
   const at = jd => new Date((jd - 2440587.5) * 864e5).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: tz });
   return [at(T - w / 360), at(T + w / 360)];
 }
+const sunMemo = {};
+const isLight = t => { const d = dateOf(t), [up, down] = sunMemo[d] ||= sunTimes(d, R.point.lat, R.point.lon, R.tz || TZ); return t.slice(11, 13) >= up.slice(0, 2) && t.slice(11, 16) < down; };
 function renderWeather(b, day, hs) {
   // right now: this hour's blend
   const h0 = b.hours.find(h => h.t >= b.nowKey) || b.hours[0];
   if (h0) {
-    const [, name] = wxKind({ ...h0, isDay: hourOf(h0.t) >= 7 && hourOf(h0.t) < 17 });
+    const [, name] = wxKind({ ...h0, isDay: isLight(h0.t) });
     $('now-time').textContent = `${dow(dateOf(h0.t))} ${dom(dateOf(h0.t))}, ${String(hourOf(h0.t)).padStart(2, '0')}:00`;
     $('now').innerHTML = `<div class="wx-now">
-      <div>${wxIcon({ ...h0, isDay: hourOf(h0.t) >= 7 && hourOf(h0.t) < 17 })}<b>${U.tempTxt(h0.tempF)}</b><span>${U.tempU}</span><p>${name || ''}${h0.app != null ? `, feels like <b>${U.tempTxt(h0.app)}°</b>` : ''}</p></div>
+      <div>${wxIcon({ ...h0, isDay: isLight(h0.t) })}<b>${U.tempTxt(h0.tempF)}</b><span>${U.tempU}</span><p>${name || ''}${h0.app != null ? `, feels like <b>${U.tempTxt(h0.app)}°</b>` : ''}</p></div>
       <div><i class="wx-arrow" style="transform:rotate(${(h0.wd ?? 0) + 180}deg)">${ICON.arrow}</i><b>${U.windTxt(h0.ws)}</b><span>${U.windU}</span><p>${h0.wd != null ? SNOW.compass(h0.wd) : ''}${h0.wg != null ? ` gusts to <b>${U.windTxt(h0.wg)}</b>` : ''}</p></div>
     </div>`;
   }
@@ -106,7 +110,7 @@ function renderWeather(b, day, hs) {
     return `<button role="tab" data-day="${d.date}" aria-selected="${d.date === day}"><span>${d.date === b.today ? 'Today' : `${dow(d.date)} ${dom(d.date)}`}</span>
       <b>${t.length ? U.tempTxt(Math.max(...t)) + '°' : '–'}</b><em>${t.length ? U.tempTxt(Math.min(...t)) + '°' : '–'}</em>${p ? wxIcon(p) : ''}</button>`;
   }).join('');
-  $('daily').querySelector('[aria-selected="true"]')?.scrollIntoView({ block: 'nearest', inline: 'center' });
+  centreIn($('daily'));
   // the chart: one bar an hour
   document.querySelectorAll('#wx-modes [data-mode]').forEach(x => x.setAttribute('aria-selected', String(x.dataset.mode === wxMode)));
   const val = { feels: h => h.app, precip: h => h.chance, wind: h => h.ws }[wxMode];
@@ -122,7 +126,7 @@ function renderWeather(b, day, hs) {
   } else $('wx-chart').innerHTML = '<p class="muted small">No data for this chart on this day.</p>';
   // rain, mix and snow over the picked day's hours
   let rain = 0, mix = 0, snow = 0;
-  for (const h of hs) { const t = precipType(h); if (t === 'rain') rain += h.water || 0; else if (t === 'mix') mix += h.snow || 0; else if (t === 'snow') snow += h.snow || 0; }
+  for (const h of hs) { const t = precipType(h); if (t === 'rain') rain += h.water || 0; else if (t === 'mix') mix += h.snow || 0; else snow += h.snow || 0; }
   $('wx-tots').innerHTML = `<div class="t-rain-b"><span>Rain</span><b>${U.waterTxt(rain)} ${U.waterU}</b></div><div class="t-mix-b"><span>Snow/rain</span><b>${U.snowTxt1(mix)} ${U.snowU}</b></div><div class="t-snow-b"><span>Snow</span><b>${U.snowTxt1(snow)} ${U.snowU}</b></div>`;
   const [rise, set] = sunTimes(day, R.point.lat, R.point.lon, R.tz || TZ);
   $('wx-sun').innerHTML = `${ICON.sun}<div><span>Sunrise</span><b>${rise}</b></div><div><span>Sunset</span><b>${set}</b></div>`;
@@ -140,7 +144,7 @@ function renderHourly(b) {
   const temps = hs.map(h => h.tempF).filter(v => v != null), gusts = hs.map(h => h.wg).filter(v => v != null);
   const snowTot = hs.reduce((s, h) => s + (h.snow || 0), 0);
   const tile = (v, l, cls = '') => `<div${cls ? ` class="${cls}"` : ''}><b>${v}</b><span>${l}</span></div>`;
-  const top = `<div class="nx-tiles hx-tiles">${tile(snowTot >= 0.05 ? `${U.snowTxt1(snowTot)}${U.metric ? ' cm' : '"'}` : `0${U.metric ? ' cm' : '"'}`, 'Snow', snowTot >= POWDER_IN - 0.5 ? 'pow' : 'snow')}${temps.length ? tile(`${U.tempTxt(Math.max(...temps))}°`, 'High', 'hi') + tile(`${U.tempTxt(Math.min(...temps))}°`, 'Low', 'lo') : ''}${gusts.length ? tile(U.windTxt(Math.max(...gusts)), `Gusts ${U.windU}`, 'gust') : ''}</div>`;
+  const top = `<div class="nx-tiles hx-tiles">${tile(snowTot >= 0.05 ? `${U.snowTxt1(snowTot)}${U.metric ? ' cm' : '"'}` : `0${U.metric ? ' cm' : '"'}`, 'Snow', isPow(snowTot) ? 'pow' : 'snow')}${temps.length ? tile(`${U.tempTxt(Math.max(...temps))}°`, 'High', 'hi') + tile(`${U.tempTxt(Math.min(...temps))}°`, 'Low', 'lo') : ''}${gusts.length ? tile(U.windTxt(Math.max(...gusts)), `Gusts ${U.windU}`, 'gust') : ''}</div>`;
 
   const n = hs.length, W = n * HX_W, cx = i => i * HX_W + HX_W / 2;
   const cols = f => hs.map((h, i) => `<div class="hx-c">${f(h, i)}</div>`).join('');
@@ -179,9 +183,9 @@ function renderHourly(b) {
 
   $('hourly').innerHTML = top + `<div class="st-scroll hx"><div class="hx-track" style="width:${W}px">
     <div class="hx-r hx-time">${cols((h, i) => i === 0 && h.t === b.nowKey ? '<b>Now</b>' : hourOf(h.t) === 0 && i ? `<b>${dow(dateOf(h.t))}</b>` : hourLabel(hourOf(h.t)))}</div>
-    <div class="hx-r hx-wx">${cols(h => wxIcon({ ...h, isDay: hourOf(h.t) >= 7 && hourOf(h.t) < 19 }) || '')}</div>
+    <div class="hx-r hx-wx">${cols(h => wxIcon({ ...h, isDay: isLight(h.t) }) || '')}</div>
     ${tempRow ? row(`Temp ${U.tempU}`, 'hx-tr', tempRow) : ''}
-    ${row(`Snow ${U.snowU}`, 'hx-snow', cols(snowCell))}
+    ${row(`Snow ${U.snowU}`, hs.some(h => h.snow > 0.05 || h.water >= 0.01) ? 'hx-snow' : 'hx-snow dry', cols(snowCell))}
     ${row(`Wind ${U.windU}`, 'hx-wind', hs.map(h => `<div class="hx-c${(h.ws || 0) >= FLAGS.windMph ? ' hot' : ''}">${windCell(h)}</div>`).join(''))}
     ${row('Chance %', 'hx-pc', cols(h => h.chance == null ? '–' : `<span style="${chanceBg(h.chance)}">${Math.round(h.chance)}</span>`))}
     ${row(`${hasLvl ? 'Snow level' : 'Freezing level'} ${U.elevU}`, 'hx-lvl', cols(lvlCell))}
@@ -192,10 +196,11 @@ function renderHourly(b) {
 }
 // Centre the chosen day in the picker by scrolling the picker sideways only; scrollIntoView
 // also scrolled the page. Runs again when the Hourly tab opens (a hidden picker has no width)
-function centreJump() {
-  const jump = $('jump'), sel = jump.querySelector('[aria-selected="true"]');
-  if (sel) { const r = sel.getBoundingClientRect(), jr = jump.getBoundingClientRect(); jump.scrollLeft += r.left - jr.left - (jr.width - r.width) / 2; }
+function centreIn(box) {
+  const sel = box.querySelector('[aria-selected="true"]');
+  if (sel) { const r = sel.getBoundingClientRect(), jr = box.getBoundingClientRect(); box.scrollLeft += r.left - jr.left - (jr.width - r.width) / 2; }
 }
+const centreJump = () => { centreIn($('daily')); centreIn($('jump')); };
 
 function renderModels(b) {
   const lastDay = b.days.length;
@@ -254,6 +259,8 @@ function renderCumulative(b) {
     .sort((a, b2) => b2.v - a.v);
   let lastY = -Infinity;
   ends.forEach(e => { e.y = Math.max(y(e.v), lastY + 13); lastY = e.y; });
+  let cap = H - B + 4;
+  for (const e of ends.slice().reverse()) { e.y = Math.min(e.y, cap); cap = e.y - 13; }
   $('cumulative').innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Cumulative snow by model over ${n} days">
     ${grid.map(v => `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" class="grid"/><text x="${L - 6}" y="${y(v) + 3}" class="ax" text-anchor="end">${v}${U.snowMark}</text>`).join('')}
     ${b.days.map((d, i) => (i % every === 0) ? `<text x="${x(i + 0.5)}" y="${H - 8}" class="ax" text-anchor="middle">${dow(d.date)[0]}${dom(d.date)}</text>` : '').join('')}
@@ -471,7 +478,7 @@ function renderHeader() {
   // What fell and the NWS discussion are US sources: hidden until an Alps station feed is added
   document.querySelector('.tabs [data-tab="report"]').hidden = !R.snotel;
   if (R.trailMap) { $('tm-pdf').href = R.trailMap.pdf; $('tm-pdf').innerHTML = ICON.external; Object.assign($('tm-img'), { alt: `${R.name} trail map`, width: R.trailMap.w, height: R.trailMap.h }); }
-  if (location.hash === '#map') showTab('map');
+  showTab(location.hash.slice(1));   // again, now that R says which tabs this resort has
 }
 
 // Cams. Pictures (Alta, Snowbird) sit right on the page, reload every minute while the Cams tab is
@@ -601,7 +608,7 @@ async function loadHeights(force) {
   if (!R.base_ft) return;
   const seq = ++heightsSeq;
   try {
-    const h = await fetchHeights(R, force);
+    const h = await fetchHeights(R, force, window.resortForecast?.calib);
     if (seq === heightsSeq && window.resortForecast) renderHeights(window.resortForecast, h);
   } catch (e) {
     if (seq === heightsSeq) $('heights').innerHTML = `<p class="muted small">Top and base unavailable right now (${esc(e.message)}).</p>`;
@@ -614,18 +621,34 @@ function renderHeights(b, h) {
     const t = precipType(d);
     if (t === 'rain' && (d.water || 0) >= 0.04) return '<td class="h-rain">rain</td>';
     const v = d.snow;
-    return `<td class="${v >= POWDER_IN - 0.5 ? 'c-pow' : ''}">${v >= 0.5 ? U.snowTxt(v) : v > 0.05 ? 'T' : '0'}${t === 'mix' && v >= 0.5 ? '<small> mix</small>' : ''}</td>`;
+    return `<td class="${isPow(v) ? 'c-pow' : ''}">${U.snow(v) >= 0.5 ? U.snowTxt(v) : v > 0.05 ? 'T' : '0'}${t === 'mix' && U.snow(v) >= 0.5 ? '<small> mix</small>' : ''}</td>`;
+  };
+  // Mid is the average of all ensemble runs from day 5; top and base only have the single models, so they
+  // follow mid by as much as the models put them above or below it
+  const mid = Object.fromEntries(days.map(d => [d.date, d]));
+  const follow = d => {
+    const m = mid[d.date];
+    if (!m || d.snow == null || m.snow == null || m.detSnow == null) return d;
+    return { ...d, snow: Math.max(0, m.detSnow >= 0.4 ? d.snow * m.snow / m.detSnow : d.snow + m.snow - m.detSnow) };
   };
   const by = rows => Object.fromEntries(rows.map(d => [d.date, d]));
   const tot = (rows, ds) => ds.reduce((s, d) => s + (rows[d.date]?.snow || 0), 0);
-  const lines = [['Top', R.peak_ft, by(h.top)], ['Mid', R.point.ft, by(b.days)], ['Base', R.base_ft, by(h.base)]];
-  $('heights').innerHTML = `<table class="htable"><thead><tr><th></th>${days.map(d => `<th>${d.date === b.today ? 'Today' : dow(d.date)}<span>${dom(d.date)}</span></th>`).join('')}<th>7 days</th></tr></thead><tbody>
+  const lines = [['Top', R.peak_ft, by(h.top.map(follow))], ['Mid', R.point.ft, by(b.days)], ['Base', R.base_ft, by(h.base.map(follow))]];
+  $('heights').innerHTML = `<table class="htable"><thead><tr><th></th>${days.map(d => `<th>${d.date === b.today ? 'Today' : dow(d.date)}<span>${dom(d.date)}</span></th>`).join('')}<th>7 d</th></tr></thead><tbody>
     ${lines.map(([name, ft, rows]) => `<tr${name === 'Mid' ? ' class="h-mid"' : ''}><th>${name}<span>${U.elevTxt(ft, 1)} ${U.elevU}</span></th>${days.map(d => cell(rows[d.date])).join('')}<td class="h-tot">${U.snowTxt(tot(rows, days))}</td></tr>`).join('')}
   </tbody></table><p class="sb-key">New snow per ski day, ${U.metric ? 'cm' : 'inches'}. Mid is the forecast above; top and base use the same models at those heights.</p>`;
 }
 
 // ---------- boot ----------
+let dirty = {}, shownAt = 0, loading = false;
+// Draw the open tab's part if the forecast changed since it was last drawn
+function drawTab() {
+  const id = TABS.find(t => !$('t-' + t).hidden), f = dirty[id];
+  if (f && window.resortForecast) { delete dirty[id]; f(window.resortForecast); }
+}
 async function load(force) {
+  if (loading) return;
+  loading = true;
   let saved = null;
   $('status').textContent = 'Loading…';
   $('refresh').classList.add('spin');
@@ -633,7 +656,8 @@ async function load(force) {
     if (!R) { R = await resortById(RESORT_ID); renderHeader(); loadExtras(); }
     const show = res => {
       const b = build(res);
-      renderSummary(b, res); renderPeriods(b); renderHourly(b); renderModels(b);
+      dirty = { hourly: renderHourly, models: renderModels };
+      renderSummary(b, res); renderPeriods(b);
       if (R.snotel) { renderObserved(res.data); renderNws(res.data); }
       const errs = Object.entries(res.errors);
       const when = new Date(res.at).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
@@ -641,23 +665,27 @@ async function load(force) {
       $('status').innerHTML = [elevStatus(), res.saved ? `saved ${when} · updating…` : `updated ${when}`, ...(down.length ? [`<span class="warn">${down.length} source${down.length > 1 ? 's' : ''} down</span>`] : [])]
         .map(t => `<span class="part">${t}</span>`).join('');
       if (!res.saved) $('alerts').insertAdjacentHTML('beforeend', down.length ? `<div class="alert"><b>Some sources didn't answer:</b> ${esc(down.map(([k]) => k).join(', '))}. The rest of the blend is shown.</div>` : '');
-      window.resortForecast = b; // handy for poking at numbers in the console
+      window.resortForecast = b; shownAt = res.at;
+      drawTab();
     };
     // A saved forecast too old to reuse is drawn at once, then replaced; if the fresh one fails it stays
     show(await fetchAll(force, R.id, s => { saved = s; show(s); }));
     loadHeights(force);
   } catch (e) {
     const off = navigator.onLine === false;
-    if (saved) {
-      const when = new Date(saved.at).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+    if (saved || window.resortForecast) {
+      const when = new Date(saved?.at ?? shownAt).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
       $('status').innerHTML = [elevStatus(), `<span class="warn">saved ${when}, ${off ? 'no signal' : "couldn't update"}</span>`].map(t => `<span class="part">${t}</span>`).join('');
+      if ($('heights').querySelector('.skeleton')) loadHeights(false);
       return;
     }
     $('status').innerHTML = `<span class="warn">${off ? 'No signal' : 'Forecast unavailable'}</span>`;
     $('summary').innerHTML = `<div class="banner ${off ? 'info' : 'danger'}">${ICON[off ? 'wifiOff' : 'alert']}<div><b>${off ? 'No signal' : 'Forecast failed to load'}</b>${off ? 'This forecast loads when you are back in coverage.' : esc(e.message)}</div></div>`;
+    $('s-heights').hidden = true;
     ['day-type', 'periods', 'hourly'].forEach(id => { $(id).innerHTML = ''; });
     console.error(e);
   } finally {
+    loading = false;
     $('refresh').classList.remove('spin');
   }
 }
@@ -666,9 +694,10 @@ async function load(force) {
 // rather than adding history means Back still goes to the resort list ----------
 const TABS = ['snow', 'hourly', 'cams', 'map', 'report', 'models'];
 function showTab(id) {
-  if (!TABS.includes(id) || (id === 'report' && R && !R.snotel)) id = 'snow';
+  if (!TABS.includes(id) || (id === 'report' && !R?.snotel) || (id === 'map' && RESORT_ID === 'here')) id = 'snow';
   document.querySelectorAll('.tabs [data-tab]').forEach(t => t.setAttribute('aria-selected', t.dataset.tab === id));
   TABS.forEach(t => { $('t-' + t).hidden = t !== id; });
+  drawTab();
   if (id === 'snow') fitStrips();
   if (id === 'hourly') centreJump();
   if (id === 'cams' && R) refreshCams();
@@ -682,6 +711,10 @@ document.querySelector('.tabs').addEventListener('click', ev => {
   window.scrollTo(0, 0);
 });
 showTab(location.hash.slice(1));
+addEventListener('hashchange', () => showTab(location.hash.slice(1)));
+const freshen = () => { if (!document.hidden && shownAt && Date.now() - shownAt > CACHE_MIN * 60e3) load(false); };
+document.addEventListener('visibilitychange', freshen);
+addEventListener('pageshow', e => { if (e.persisted) freshen(); });
 
 $('refresh').addEventListener('click', () => load(true));
 // Tap a day in the strip to see what kind of ski day it is

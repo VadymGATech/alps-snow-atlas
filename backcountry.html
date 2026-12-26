@@ -25,7 +25,7 @@
       <span class="avy-btn-label">Avalanche</span>
       <b id="avy-level">…</b>
     </button>
-    <button id="focus-btn" class="map-btn focus-btn" aria-pressed="false" title="Focus tours: fade shading so the lines stand out"><i data-icon="focus"></i><span>Focus</span></button>
+    <button id="focus-btn" hidden class="map-btn focus-btn" aria-pressed="false" title="Focus tours: fade shading so the lines stand out"><i data-icon="focus"></i><span>Focus</span></button>
   </header>
 
   <!-- the map's colour keys, on the map itself -->
@@ -55,7 +55,7 @@
 
     <section id="pg-root" class="tab">
       <nav class="mlist" aria-label="Menu">
-        <button class="mrow" data-go="tours"><i data-icon="mountain"></i><span>Tours</span><em id="m-tours"></em></button>
+        <button class="mrow" data-go="tours" id="m-tours-row" hidden><i data-icon="mountain"></i><span>Tours</span><em id="m-tours"></em></button>
         <button class="mrow" data-go="plan" id="m-plan-row" hidden><i data-icon="route"></i><span>Tour</span><em id="m-plan"></em></button>
         <button class="mrow" data-go="base"><i data-icon="map"></i><span>Base map</span><em id="m-base"></em></button>
         <button class="mrow" data-go="shade"><i data-icon="slope"></i><span>Shading</span><em id="m-shade"></em></button>

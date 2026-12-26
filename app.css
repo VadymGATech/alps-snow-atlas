@@ -87,15 +87,8 @@ a { color: var(--accent); }
   backdrop-filter: blur(6px);
 }
 .panel.closed { display: none; }
-.panel-head { position: sticky; top: 0; background: var(--panel); padding: 14px 0 8px; z-index: 1; }
-.panel-head h1 { font-size: 17px; margin: 0 0 4px; padding-left: 40px; }
-.sub { margin: 0; color: var(--muted); font-size: 12px; }
 
-.panel-toggle {
-  position: absolute; top: 22px; left: 22px; z-index: 3;
-  width: 32px; height: 32px; border-radius: 6px;
-  background: var(--btn); color: var(--text); border: 1px solid var(--line); cursor: pointer;
-}
+.sub { margin: 0; color: var(--muted); font-size: 12px; }
 
 details { border-top: 1px solid var(--line); padding: 8px 0; }
 summary { cursor: pointer; font-weight: 600; padding: 4px 0; list-style-position: inside; }
@@ -108,16 +101,7 @@ summary { cursor: pointer; font-weight: 600; padding: 4px 0; list-style-position
 .row input[type=number] { width: 56px; }
 .muted { color: var(--muted); font-weight: 400; }
 .small { font-size: 12px; }
-.hint { color: var(--muted); font-size: 12px; line-height: 1.45; margin: 6px 0; }
-.seg { display: flex; flex-wrap: wrap; gap: 4px; margin: 8px 0; }
-.seg label {
-  display: inline-flex; align-items: center; gap: 4px;
-  background: var(--btn); border: 1px solid var(--line); border-radius: 6px; padding: 4px 8px; cursor: pointer;
-}
-.seg label:has(input:checked) { border-color: var(--accent); }
-.seg input[type=radio] { display: none; }
 
-.btns { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
 button, .btn-like {
   background: var(--btn); color: var(--text); border: 1px solid var(--line); border-radius: var(--r-sm);
   padding: 8px 12px; min-height: 36px; cursor: pointer; font: inherit; font-size: var(--fs-sm); font-weight: 600;
@@ -125,35 +109,22 @@ button, .btn-like {
 }
 button:hover, .btn-like:hover { background: var(--btn-hover); }
 button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 600; }
-button.active { background: #ffcf4a; color: #1d1600; border-color: #ffcf4a; }
 
 .legend { display: grid; grid-template-columns: 14px 1fr; gap: 3px 8px; font-size: 12px; align-items: center; }
 .legend i { width: 14px; height: 14px; border-radius: 3px; display: block; }
 
-
-.stats { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 8px 0; }
-.stats:empty { display: none; }
 .stat { background: var(--btn); border-radius: 6px; padding: 6px 8px; }
 .stat b { display: block; font-size: 16px; }
 .stat span { color: var(--muted); font-size: 11px; }
-.stat.wide { grid-column: 1 / -1; }
+
 .profile svg { width: 100%; height: 110px; display: block; }
 .profile text { fill: var(--muted); font-size: 10px; }
 
 .pin-list, .uac-list, .sources { list-style: none; padding: 0; margin: 6px 0; }
-.pin-list li { display: flex; justify-content: space-between; align-items: center; gap: 6px; padding: 4px 0; border-bottom: 1px solid var(--line); }
-.pin-list li a { cursor: pointer; }
-.pin-list button { padding: 2px 8px; }
-.sources li { margin: 0 0 8px; font-size: 12px; line-height: 1.45; color: var(--muted); }
-.sources b { color: var(--text); }
 
 .uac-list li { border-bottom: 1px solid var(--line); }
-.uac-list .uac-head { display: flex; align-items: center; gap: 8px; padding: 6px 0; cursor: pointer; }
-.uac-list .chip { width: 12px; height: 12px; border-radius: 50%; flex: 0 0 12px; }
+
 .uac-list .canyon { margin-left: auto; color: var(--muted); font-size: 12px; }
-.uac-body { padding: 0 0 10px 20px; font-size: 12px; color: var(--muted); line-height: 1.5; }
-.uac-body img { width: 100%; border-radius: 6px; margin-top: 6px; background: #fff; }
-.uac-body b { color: var(--text); font-weight: 600; }
 
 .readout {
   position: absolute; right: 12px; bottom: 34px; z-index: 2;
@@ -165,27 +136,13 @@ button.active { background: #ffcf4a; color: #1d1600; border-color: #ffcf4a; }
 .maplibregl-popup-content { background: #1b232c; color: var(--text); border-radius: 8px; font-size: 13px; }
 .maplibregl-popup-tip { border-top-color: #1b232c !important; border-bottom-color: #1b232c !important; }
 .maplibregl-popup-close-button { color: var(--muted); }
-.pin-marker {
-  width: 14px; height: 14px; border-radius: 50%; background: #ffcf4a; border: 2px solid #1d1600; cursor: pointer;
-}
 
 @media (max-width: 640px) {
   .panel { top: auto; left: 0; right: 0; bottom: 0; width: auto; max-height: 55vh; border-radius: 12px 12px 0 0; }
-  .panel-toggle { top: 12px; left: 12px; }
-  .panel-head h1 { padding-left: 0; }
+
   .readout { bottom: auto; top: 12px; right: 12px; }
 }
 
-.alta-tots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 8px 0 6px; }
-.alta-tots div { background: var(--btn); border-radius: 6px; padding: 6px 8px; }
-.alta-tots b { display: block; font-size: 18px; }
-.alta-tots span { color: var(--muted); font-size: 11px; }
-.alta-bars { display: grid; grid-template-columns: repeat(15, 1fr); gap: 2px; height: 56px; }
-.alta-bars div { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; min-width: 0; }
-.alta-bars i { display: block; width: 70%; background: #3987e5; border-radius: 2px 2px 0 0; }
-.alta-bars i.powder { background: var(--orange); }
-.alta-bars span { font-size: 9px; color: var(--muted); margin-top: 2px; }
-.alta-link { display: block; font-size: 12px; margin: 6px 0 2px; }
 .alta-marker {
   background: #11161c; color: #e6ebf0; border: 1px solid #5fb3ff; border-radius: 12px;
   padding: 3px 8px; font-size: 12px; font-weight: 600; text-decoration: none; white-space: nowrap;
@@ -193,7 +150,6 @@ button.active { background: #ffcf4a; color: #1d1600; border-color: #ffcf4a; }
 .alta-marker:hover { background: #1c2733; }
 .alta-marker { display: flex; align-items: center; gap: 5px; padding: 2px 8px 2px 2px; }
 .alta-marker img { width: 20px; height: 20px; display: block; }
-.summary-badge { width: 18px; height: 18px; vertical-align: -4px; margin-right: 6px; }
 
 /* ---------- daily snow (snowbars.js), shared by the resorts list and the forecast pages ---------- */
 :root { --c-snow: #3987e5; --c-mix: #9085e9; --c-rain: #3fae7a; --c-pow: #f08a24; --c-none: #3a4552; }
@@ -271,6 +227,7 @@ button.active { background: #ffcf4a; color: #1d1600; border-color: #ffcf4a; }
   background-size: 76px 90px, 76px 90px, 52px 60px; animation: dt-snow 6s linear infinite; }
 .dt-fx.snow.heavy { animation-duration: 2.6s; }
 .dt-fx.rain { background: repeating-linear-gradient(100deg, transparent 0 17px, rgba(190, 232, 255, 0.35) 17px 18px); -webkit-mask: repeating-linear-gradient(#000 0 12px, transparent 12px 40px); mask: repeating-linear-gradient(#000 0 12px, transparent 12px 40px); animation: dt-rain 0.5s linear infinite; }
+.dt-fx:not(.seen) { animation-play-state: paused; }
 @keyframes dt-snow { to { background-position: -76px 180px, -76px 180px, -52px 120px; } }
 @keyframes dt-rain { to { -webkit-mask-position: 0 40px; mask-position: 0 40px; } }
 @media (prefers-reduced-motion: reduce) { .dt-fx { animation: none !important; } }
@@ -282,7 +239,7 @@ button.active { background: #ffcf4a; color: #1d1600; border-color: #ffcf4a; }
 .dt-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(58px, 1fr)); gap: var(--sp-2) var(--sp-1); margin: var(--sp-3) 0; }
 .dt-facts b { display: block; font-size: var(--fs-lg); font-weight: 750; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .dt-facts span { display: block; font-size: var(--fs-xs); line-height: 1.25; color: var(--muted); }
-.dt-key { margin-top: var(--sp-3); }
+.dt-key { margin-top: var(--sp-2); padding-bottom: 0; }
 .dt-key summary { min-height: var(--tap); display: flex; align-items: center; font-size: var(--fs-sm); color: var(--accent); }
 .dt-key ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: var(--sp-3); margin: 0; padding: 0; list-style: none; }
 .dt-key li { display: flex; align-items: center; gap: var(--sp-3); }
@@ -306,7 +263,7 @@ button.active { background: #ffcf4a; color: #1d1600; border-color: #ffcf4a; }
 .sk-how b .weak { color: var(--warn); }
 .sk-ideal { margin: var(--sp-2) 0 var(--sp-3); font-size: var(--fs-sm); line-height: 1.4; color: var(--muted); }
 .sk-ideal a { display: inline-block; padding: 12px 0; margin: -12px 0; color: var(--accent); }
-.sk-mine { --sk: var(--accent); border-top: 1px solid var(--line); margin-bottom: var(--sp-3); }
+.sk-mine { --sk: var(--accent); border-top: 1px solid var(--line); padding: 2px 0; }
 .sk-mine summary { min-height: var(--tap); display: flex; align-items: center; font-size: var(--fs-sm); color: var(--accent); }
 .sk-mine ul { margin: 0; padding: 0; list-style: none; }
 .sk-mine li { display: flex; align-items: center; gap: var(--sp-3); min-height: 52px; }
@@ -343,19 +300,11 @@ button.active { background: #ffcf4a; color: #1d1600; border-color: #ffcf4a; }
 .sb-legend i.t-rain { background: var(--c-rain); }
 .sb-legend i.t-pow { background: var(--c-pow); }
 /* a snow amount as a solid block, coloured like the bars */
-.snow-chip { display: inline-block; min-width: 44px; padding: 3px 8px; white-space: nowrap; border-radius: 6px; font-weight: 700; text-align: center; font-variant-numeric: tabular-nums; }
-.snow-chip.t-snow { background: var(--c-snow); color: #fff; }
-.snow-chip.t-mix { background: var(--c-mix); color: #120f2a; }
-.snow-chip.t-rain { background: var(--c-rain); color: #06170f; }
-.snow-chip.t-pow { background: var(--c-pow); color: #1d0e00; }
-.snow-chip.t-none { color: var(--muted); font-weight: 600; }
-
 
 /* ============ Design system: shared components ============ */
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 a { text-underline-offset: 2px; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-.num, .tnum { font-variant-numeric: tabular-nums; }
 
 /* page shell for the content pages (home, resorts, forecast, scorecard) */
 .page { min-height: 100%; height: auto; background: radial-gradient(140% 55% at 50% -12%, #10243a 0%, rgba(16, 36, 58, 0) 62%) no-repeat, var(--bg); }
@@ -392,14 +341,13 @@ body[data-sec] .page-main { padding-bottom: calc(var(--nav-space) + var(--sp-4))
 .icon-btn[hidden] { display: none; }
 .icon-btn:hover { background: var(--surface-3); }
 .icon-btn svg { width: 22px; height: 22px; }
-.icon-btn.solid { background: var(--surface-3); border-color: var(--line); }
+
 .icon-btn.spin svg { animation: spin 0.9s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
-svg.ic { width: 1em; height: 1em; vertical-align: -0.15em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
 .icon-btn svg, .door svg, .wx svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
 /* brand mark */
-.brand-mark { width: 36px; height: 36px; flex: 0 0 36px; border-radius: 10px; display: block; }
 
 /* resort badge (resortBadge): the resort's logo on a white tile, or its initials without one */
 .rbadge { position: relative; flex: 0 0 44px; width: 44px; height: 44px; display: grid; place-items: center; overflow: hidden; border-radius: 12px; font-weight: 800; font-size: 14px; letter-spacing: 0.02em; color: #fff; }
@@ -415,7 +363,6 @@ svg.ic { width: 1em; height: 1em; vertical-align: -0.15em; fill: none; stroke: c
 .card-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--sp-2); margin: 0 0 var(--sp-3); }
 .card-head h2, .card > h2 { font-family: var(--font-display); font-size: var(--fs-lg); font-weight: 750; margin: 0; letter-spacing: -0.015em; }
 .card-head .muted, .card > h2 .muted { font-size: var(--fs-xs); font-weight: 500; }
-.eyebrow { font-size: var(--fs-xs); font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin: 0 0 var(--sp-1); }
 
 /* pills */
 .pill { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: var(--r-pill); font-size: var(--fs-xs); font-weight: 700; white-space: nowrap; background: var(--surface-3); color: var(--text); }
@@ -435,7 +382,7 @@ svg.ic { width: 1em; height: 1em; vertical-align: -0.15em; fill: none; stroke: c
 .skeleton { border-radius: var(--r-sm); background: linear-gradient(90deg, var(--surface-3) 0%, var(--surface-4) 50%, var(--surface-3) 100%); background-size: 200% 100%; animation: shimmer 1.3s ease-in-out infinite; }
 @keyframes shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
 @media (prefers-reduced-motion: reduce) { .skeleton, .icon-btn.spin svg { animation: none; } }
-.sk-line { height: 12px; margin: 6px 0; }
+
 .sk-block { height: 120px; }
 .banner { display: flex; gap: var(--sp-2); align-items: flex-start; padding: var(--sp-3); border-radius: var(--r-md); font-size: var(--fs-sm); line-height: 1.45; border: 1px solid var(--line); background: var(--surface-2); }
 .banner svg { flex: 0 0 18px; width: 18px; height: 18px; margin-top: 1px; }
@@ -454,13 +401,11 @@ body[data-sec] .offline-bar { bottom: calc(var(--nav-space) + 8px); }
 
 /* glare theme: data colours stay, but bars and chips get crisper edges */
 :root[data-theme="glare"] { --c-none: #b9c3ce; }
-:root[data-theme="glare"] .snow-chip.t-snow { background: #1f6fd1; }
-:root[data-theme="glare"] .sb-col.today .sb-d b { color: var(--accent); }
 
-/* ============ Tab bar: Home, Resorts, Backcountry, Accuracy (theme.js adds it to every page but home) ============ */
+/* ============ Tab bar: Home, Resorts, Backcountry (theme.js adds it to every page but home) ============ */
 .tabbar {
   position: fixed; z-index: 30; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 10px); transform: translateX(-50%);
-  width: min(420px, calc(100% - 24px)); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2px; padding: 5px;
+  width: min(420px, calc(100% - 24px)); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px; padding: 5px;
   border-radius: 24px; background: var(--glass); border: 1px solid var(--glass-line);
   backdrop-filter: blur(22px) saturate(1.7); -webkit-backdrop-filter: blur(22px) saturate(1.7);
   box-shadow: 0 16px 44px rgba(0, 0, 0, 0.5), var(--card-shine);
@@ -509,7 +454,7 @@ body[data-sec] .offline-bar { bottom: calc(var(--nav-space) + 8px); }
   display: flex; align-items: center; justify-content: center; width: 100%; min-height: 50px; border-radius: 16px;
   font: inherit; font-weight: 750; font-size: var(--fs-md); text-decoration: none; cursor: pointer; box-sizing: border-box;
 }
-.welcome-donate { background: var(--accent); color: var(--accent-ink); border: 0; margin-bottom: 8px; }
+
 .welcome-go { background: transparent; color: var(--text); border: 1px solid var(--line-strong); }
 .welcome-donate:focus-visible, .welcome-go:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 @keyframes welcome-in { from { opacity: 0; } }

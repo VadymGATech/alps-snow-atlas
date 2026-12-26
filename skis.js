@@ -11,9 +11,9 @@
 const SKIS_KEY = 'alps.skis';
 const MY_SKIS = [{ name: 'Pandora 99', waist: 99 }];   // until "My skis" is changed on this phone
 const WAIST = [60, 140];     // widths accepted for a ski, mm
-const DEEP_IN = 10;          // 25 cm to ski in: past what a 99 mm all-mountain ski floats well in
-const FRESH_IN = 4;          // 10 cm
-const TOPUP_IN = 1.2;        // 3 cm: enough to soften a hard piste
+const DEEP_IN = 24.51 / 2.54;   // 25 cm to ski in: past what a 99 mm all-mountain ski floats well in
+const FRESH_IN = DAY_FRESH_IN;   // 10 cm
+const TOPUP_IN = DAY_DUST_IN;    // 3 cm: enough to soften a hard piste
 // Warm enough to turn the pistes to slush, or to corn on a sunny spring day
 const skiWarm = f => ['slush', 'spring'].some(id => DAY_TYPES.find(t => t.id === id).is(f));
 
@@ -25,7 +25,7 @@ const SKI_NEEDS = [
     ask: 'with a rockered tip', how: ['It works, but sinks deeper than a powder ski would: keep your speed up and stay centred',
       'Made for this: floats easily',
       'Floats easily, but slow to turn once the snow is tracked out'],
-    why: f => `${skiAmt(f.skied)} of new snow: deep enough that width matters`, is: f => f.skied >= DEEP_IN },
+    why: f => `${skiAmt(f.skied)} of new snow: deep enough that width matters`, is: f => f.skied >= DEEP_IN && f.frac >= 0.5 },
   { id: 'fresh', kind: 'Freeride ski', ideal: [96, 108], ok: [92, 120], egs: 'Nordica Enforcer 100 or Santa Ana 98',
     ask: 'mid-wide, for soft and cut-up snow', how: ['It works, but sinks a little in the deeper spots',
       'Its kind of day: enough float, and steady through cut-up snow',
@@ -50,7 +50,7 @@ const SKI_NEEDS = [
     ask: 'narrower, for carving', how: ['Quick from edge to edge, less steady at speed',
       'Right at home carving groomed runs',
       'Good in long, fast turns, slower in short ones than a piste ski'],
-    why: f => f.high == null ? 'Mostly groomed runs' : 'Little new snow, so mostly groomed runs', is: () => true },
+    why: f => f.thawed && f.night != null && f.night <= 32 ? 'Thawed, then froze: firm or icy early, so sharp edges help' : f.high == null ? 'Mostly groomed runs' : 'Little new snow, so mostly groomed runs', is: () => true },
 ];
 // How a ski skis, from published tests of it: [rating, what to expect] by what the day needs.
 // LINE Pandora 99 (130-99-120 mm, 18 m radius, camber with a raised tip and tail, soft tip, stiff tail, about
@@ -79,7 +79,9 @@ function mySkis() {
   if (skisNow) return skisNow;
   let saved = null;
   try { saved = JSON.parse(localStorage.getItem(SKIS_KEY)); } catch { /* storage unavailable: the default */ }
-  return skisNow = Array.isArray(saved) ? saved.filter(goodSki) : MY_SKIS;
+  // A list emptied on purpose stays empty; a damaged one goes back to the default
+  const ok = Array.isArray(saved) ? saved.filter(goodSki) : null;
+  return skisNow = ok && (ok.length || !saved.length) ? ok : MY_SKIS;
 }
 function setSkis(list) {
   skisNow = list;

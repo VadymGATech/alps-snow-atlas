@@ -54,10 +54,12 @@ const SNOW = (() => {
     return { water: w, frac, slr, snow: w * frac * slr };
   }
 
-  // Weighted mean over whichever models have a value; weights renormalise as models drop out.
+  // Weighted mean over whichever models have a value (`values` and `weights` are lists in the same
+  // order); weights renormalise as models drop out.
   function blend(values, weights) {
     let s = 0, ws = 0;
-    for (const [m, v] of Object.entries(values)) {
+    for (let m = 0; m < values.length; m++) {
+      const v = values[m];
       if (v == null || !weights[m]) continue;
       s += v * weights[m]; ws += weights[m];
     }
@@ -67,7 +69,8 @@ const SNOW = (() => {
   // Wind direction can't be averaged as a plain number (350° and 10° average to north, not south).
   function blendDirection(dirs, weights) {
     let x = 0, y = 0, ws = 0;
-    for (const [m, d] of Object.entries(dirs)) {
+    for (let m = 0; m < dirs.length; m++) {
+      const d = dirs[m];
       if (d == null || !weights[m]) continue;
       x += Math.sin(d * Math.PI / 180) * weights[m];
       y += Math.cos(d * Math.PI / 180) * weights[m];

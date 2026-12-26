@@ -30,16 +30,16 @@
 /* a 6"+ day in the next 5: the card glows orange, and each 6"+ day's column snows */
 .rcard.nx.pow { --sc: var(--c-pow); }
 .rcard .tl-col.pow { overflow: hidden; background: radial-gradient(70% 55% at 50% 75%, rgba(240, 138, 36, 0.2), transparent 75%); }
-.rcard .tl-col.pow::after { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0.85;
-  background-image:
-    radial-gradient(circle at 14px 20px, #fff 0 1.7px, transparent 2.4px), radial-gradient(circle at 40px 64px, #fff 0 1.4px, transparent 2.1px),
-    radial-gradient(circle at 8px 12px, rgba(255, 255, 255, 0.85) 0 1.1px, transparent 1.7px), radial-gradient(circle at 34px 38px, rgba(255, 255, 255, 0.85) 0 1.2px, transparent 1.8px),
-    radial-gradient(circle at 24px 22px, rgba(255, 255, 255, 0.6) 0 0.8px, transparent 1.3px), radial-gradient(circle at 48px 8px, rgba(255, 255, 255, 0.6) 0 0.9px, transparent 1.4px);
-  background-size: 56px 90px, 56px 90px, 56px 60px, 56px 60px, 56px 45px, 56px 45px;
-  animation: pow-snow 7s linear infinite; }
-@keyframes pow-snow { to { background-position: 10px 180px, 10px 180px, -6px 120px, -6px 120px, 4px 90px, 4px 90px; } }
-@media (prefers-reduced-motion: reduce) { .rcard .tl-col.pow::after { animation: none; } }
-:root[data-theme="glare"] .rcard.nx::before, :root[data-theme="glare"] .rcard .tl-col.pow::after { display: none; }
+.rcard .fall { position: absolute; inset: 0; pointer-events: none; opacity: 0.85; }
+.rcard .fall i { position: absolute; inset: -180px -56px 0; }
+.rcard .fall i:nth-child(3) { --to: translate(10px, 180px); background: radial-gradient(circle at 14px 20px, #fff 0 1.7px, transparent 2.4px) 0 0 / 56px 90px, radial-gradient(circle at 40px 64px, #fff 0 1.4px, transparent 2.1px) 0 0 / 56px 90px; }
+.rcard .fall i:nth-child(2) { --to: translate(-6px, 120px); background: radial-gradient(circle at 8px 12px, rgba(255, 255, 255, 0.85) 0 1.1px, transparent 1.7px) 0 0 / 56px 60px, radial-gradient(circle at 34px 38px, rgba(255, 255, 255, 0.85) 0 1.2px, transparent 1.8px) 0 0 / 56px 60px; }
+.rcard .fall i:nth-child(1) { --to: translate(4px, 90px); background: radial-gradient(circle at 24px 22px, rgba(255, 255, 255, 0.6) 0 0.8px, transparent 1.3px) 0 0 / 56px 45px, radial-gradient(circle at 48px 8px, rgba(255, 255, 255, 0.6) 0 0.9px, transparent 1.4px) 0 0 / 56px 45px; }
+.rcard .seen .fall i { animation: pow-snow 7s linear infinite; }
+.rcard .skeleton:not(.seen) { animation-play-state: paused; }
+@keyframes pow-snow { to { transform: var(--to); } }
+@media (prefers-reduced-motion: reduce) { .rcard .seen .fall i { animation: none; } }
+:root[data-theme="glare"] .rcard.nx::before, :root[data-theme="glare"] .rcard .fall { display: none; }
 
 /* Alps: pass groups and each resort's pass days */
 .rgroup { margin: 22px 4px 8px; font-size: var(--fs-sm, 14px); font-weight: 800; color: var(--muted); }
@@ -61,3 +61,5 @@
 .here-btn > span { flex: 1; min-width: 0; }
 .here-btn > i svg { width: 22px; height: 22px; color: var(--accent); fill: none; stroke: currentColor; stroke-width: 2; }
 .here-btn small { display: block; color: var(--muted); font-size: 12px; margin-top: 2px; }
+/* cards off screen aren't laid out or painted */
+.rcard { content-visibility: auto; contain-intrinsic-size: auto none auto 427px; }

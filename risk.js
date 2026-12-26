@@ -12,6 +12,7 @@ const TRAVEL_ADVICE = [
   'Very dangerous avalanche conditions.',
   'Avoid all avalanche terrain.',
 ];
+let riskSeq = 0;
 const risk = { avy: null, avyErr: null, fc: null, region: null, fcId: null };
 
 // A resort's forecast, shared by the map's resort markers and this sheet. With no signal it's the
@@ -56,22 +57,38 @@ function forecastToday(b) {
 
 const $r = id => document.getElementById(id);
 const escR = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const compass8 = deg => deg == null ? '' : ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'][Math.round(deg / 45) % 8];
 const chipStyle = lvl => { const g = DANGER[lvl]; return g ? `background:${g.color};color:${g.ink}${g.border ? `;box-shadow:inset 0 0 0 2px ${g.border}` : ''}` : ''; };
 
 async function loadRisk() {
+  const seq = ++riskSeq;
   const rg = risk.region = globalThis.avyRegion || null;
   // The last saved rating draws at once, and stays when there's no signal to fetch today's
   risk.avy = savedAvalanche(rg?.id, rg?.name); risk.avyErr = null;
   if (risk.avy) paintButton();
-  try { risk.avy = await fetchAvalanche(rg?.id, rg?.name, { history: !$r('avy-sheet').hidden }); } catch (e) { risk.avyErr = e.message; }
-  try { const r = await nearestResort(); risk.fcName = r.name; risk.fc = await resortForecast(r.id); } catch { risk.fc = null; }
-  paintButton();
+  let avy = risk.avy, err = null, fc = null, near = null;
+  try { avy = await fetchAvalanche(rg?.id, rg?.name, { history: !$r('avy-sheet').hidden }); } catch (e) { err = e.message; }
+  if (seq !== riskSeq) return;   // the map has moved on to another region
+  risk.avy = avy; risk.avyErr = err;
+  paintButton(); renderRisk();
+  if ($r('avy-sheet').hidden) return;   // the forecast is only shown in the sheet: fetched when it opens
+  try { near = await nearestResort(); fc = await resortForecast(near.id); } catch { fc = null; }
+  if (seq !== riskSeq) return;
+  risk.fc = fc; risk.fcName = near?.name; risk.fcId = near?.id;
   renderRisk();
 }
 // The map says which region is under its middle (app.js); a new one is looked up in the same day's file
 document.addEventListener('avyregion', () => { if (globalThis.avyRegion?.id !== risk.region?.id) loadRisk(); });
 
+// An app left open: new day, back on screen or back online
+const freshen = () => {
+  if (document.visibilityState !== 'visible') return;
+  if (risk.avyErr || risk.avy?.date !== alpsDay()) { for (const k in fcPromises) delete fcPromises[k]; loadRisk(); }
+};
+document.addEventListener('visibilitychange', freshen);
+addEventListener('pageshow', e => { if (e.persisted) freshen(); });
+addEventListener('online', freshen);
+
+const noLevel = () => !risk.avyErr ? 'No rating' : navigator.onLine === false ? 'Offline' : 'Unavailable';
 function paintButton() {
   // the tour list and card rate each tour against this rating (app.js)
   globalThis.avyNow = risk.avy;
@@ -80,7 +97,7 @@ function paintButton() {
   const lvl = risk.avy?.zone?.level;
   el.classList.toggle('stale', avyExpired(risk.avy));
   if (DANGER[lvl]) { el.textContent = `${lvl} ${DANGER[lvl].name}`; el.style.cssText = chipStyle(lvl); }
-  else { el.textContent = risk.avyErr ? 'Offline' : 'No rating'; el.style.cssText = ''; }
+  else { el.textContent = noLevel(); el.style.cssText = ''; }
 }
 
 function renderRisk() {
@@ -89,7 +106,7 @@ function renderRisk() {
   const z = risk.avy?.zone, lvl = z?.level, g = DANGER[lvl], old = avyExpired(risk.avy);
   let h = g
     ? `<div class="avy-hero${old ? ' stale' : ''}" style="${chipStyle(lvl)}"><span class="avy-num">${lvl}</span><span class="avy-name">${g.name}</span><span class="avy-adv">${TRAVEL_ADVICE[lvl]}</span></div>`
-    : `<div class="avy-hero none"><span class="avy-num">–</span><span class="avy-name">${risk.avyErr ? 'Offline' : 'No rating'}</span><span class="avy-adv">${escR(z?.name || 'Move the map over the Alps')}</span></div>`;
+    : `<div class="avy-hero none"><span class="avy-num">–</span><span class="avy-name">${noLevel()}</span><span class="avy-adv">${escR(z?.name || risk.region?.name || 'Move the map over the Alps')}</span></div>`;
   $r('avy-sub').textContent = z ? `${z.name} · ${z.by}` : 'EAWS';
   // Above and below the elevation line, where the service splits the day
   if (g && z.high && z.low && z.high !== z.low) h += `<div class="avy-split"><span><i style="${chipStyle(z.high)}">${z.high}</i>Higher up</span><span><i style="${chipStyle(z.low)}">${z.low}</i>Lower down</span></div>`;
@@ -116,7 +133,7 @@ function renderRisk() {
   ].join('');
   if (tiles) h += `<div class="avy-stats">${tiles}</div><p class="avy-src muted">Today at ${escR(risk.fcName || 'the nearest resort')} (forecast)</p>`;
 
-  h += `<a class="cta primary" href="${escR(z?.link || EAWS_MAP)}" target="_blank" rel="noopener">Full bulletin${z ? ` · ${escR(z.by)}` : ''} ${ICON.external}</a>`;
+  h += `<a class="cta primary" href="${escR(z?.link || bulletinFor(risk.region?.id).url)}" target="_blank" rel="noopener">Full bulletin${z || risk.region ? ` · ${escR(z?.by || bulletinFor(risk.region.id).by)}` : ''} ${ICON.external}</a>`;
   body.innerHTML = h;
   body.querySelectorAll('[data-act]').forEach(b => b.onclick = () => {
     closeAvalanche();
@@ -124,34 +141,13 @@ function renderRisk() {
   });
 }
 
-// No avalanche-centre video feed in the Alps version: the section stays hidden
-function loadVideos() {
-  const box = $r('uac-yt');
-  if (box) box.closest('.avy-video').hidden = true;
-  return;
-  /* eslint-disable no-unreachable */
-  // No signal: no player (it would be a blank box) until the signal's back
-  const sec = box.closest('.avy-video');
-  if (navigator.onLine === false) {
-    sec.hidden = true;
-    if (!sec.dataset.wait) { sec.dataset.wait = '1'; addEventListener('online', () => { delete sec.dataset.wait; sec.hidden = false; loadVideos(); }, { once: true }); }
-    return;
-  }
-  const f = document.createElement('iframe');
-  f.src = '';
-  f.title = '';
-  f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
-  f.allowFullscreen = true;
-  f.loading = 'lazy';
-  box.appendChild(f);
-}
 
 function openAvalanche() {
   $r('avy-sheet').hidden = false;
   document.documentElement.classList.add('avy-open');
   renderRisk();
-  if (!risk.avy?.history) loadRisk();   // the week's strip is fetched the first time the sheet opens
-  loadVideos();
+  // the week's strip is fetched when the sheet opens; the weather follows the nearest resort
+  nearestResort().then(r => { if (!risk.avy?.history || risk.avy.date !== alpsDay() || r.id !== risk.fcId) loadRisk(); }).catch(() => loadRisk());
   $r('avy-close').focus();
 }
 function closeAvalanche() {

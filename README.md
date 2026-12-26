@@ -29,6 +29,9 @@ Then open http://localhost:8080 (the short page addresses like `/resorts` need t
   replaying the models' forecasts for the whole 2025-26 winter against the new snow measured at 20 stations), with small
   per-resort corrections from SLF stations (`tools/calibrate_alps.py`).
   The snow level is the models' own snowfall height.
+- **Saved forecasts** (`forecast-data.js`): each resort's last forecast is kept packed (about 73 KB), so all 24 fit on the phone.
+  Ensembles are reused for 3 hours, as they are most of what a forecast costs at Open-Meteo.
+- **Offline copy** (`sw.js`): bump `CACHE` with every change, and `STATIC` too when a file in `lib/`, `img/relief/` or `data/eaws_alps.geojson` changes.
 - **Units** (`units.js`): metric by default, US units as an option on the home page. The maths inside stays in
   inches, °F, mph and feet, as in the original.
 - **Avalanche danger** (`avalanche.js`, `risk.js`): EAWS daily levels for every Alpine micro-region from
