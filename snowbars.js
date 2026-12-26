@@ -52,7 +52,8 @@ function pastDays(raw, b) {
 // scale. A day the 12-hour periods don't reach (past ~7 days) gets one bar. What fell before today
 // (pastDays) sits off screen to the left, one muted bar a day; it shares the forecast's scale unless
 // it had more, so the forecast's bars never shrink for it. Call fitStrips() after it's on the page:
-// it opens each strip at today. Under each day, what kind of ski day it looks like (daytypes.js); with
+// it opens each strip at today. Under each day, what kind of ski day it looks like (daytypes.js) and
+// which ski to take (skis.js); with
 // pick (a date) the days are buttons and that one is marked.
 const BAR_PX = 104;   // the biggest bar's height
 function next15(b, past = [], { stacked = false, pick = null } = {}) {
@@ -77,10 +78,10 @@ function next15(b, past = [], { stacked = false, pick = null } = {}) {
     </div>`;
   }).join('');
   return `<div class="st-scroll nx-scroll${past.length ? ' has-past' : ''}"><div class="tl nx-days">${fell}${b.days.map((d, i) => {
-    const [n, dy] = per(d), v = d.snow ?? 0, tot = d.snow == null ? '–' : val(v), type = dayType(b, d.date);
-    return `<div class="tl-col${i === 5 || i === 10 ? ' wk' : ''}${i === 0 && past.length ? ' now' : ''}${v < 0.5 ? ' dry' : ''}${v >= POWDER_IN - 0.5 ? ' pow' : ''}" ${pick ? `role="button" tabindex="0" aria-pressed="${d.date === pick}" data-day="${d.date}"` : 'role="group"'} aria-label="${dow(d.date)} ${dom(d.date)}: ${tot}${type ? `, ${type.name}` : ''}">
+    const [n, dy] = per(d), v = d.snow ?? 0, tot = d.snow == null ? '–' : val(v), type = dayType(b, d.date), ski = skiPick(b, d.date);
+    return `<div class="tl-col${i === 5 || i === 10 ? ' wk' : ''}${i === 0 && past.length ? ' now' : ''}${v < 0.5 ? ' dry' : ''}${v >= POWDER_IN - 0.5 ? ' pow' : ''}" ${pick ? `role="button" tabindex="0" aria-pressed="${d.date === pick}" data-day="${d.date}"` : 'role="group"'} aria-label="${dow(d.date)} ${dom(d.date)}: ${tot}${type ? `, ${type.name}` : ''}${ski ? `, ${skiEsc(skiLabel(ski))}` : ''}">
       <div class="tl-plot"><b class="tl-tot${v >= POWDER_IN - 0.5 ? ' c-pow' : ''}">${tot}</b><div class="tl-bars">${n || dy ? bar(n, 'moon') + bar(dy, 'sun') : bar(d, '')}</div></div>
-      <div class="tl-day">${day(d)}</div>${dayTile(type)}
+      <div class="tl-day">${day(d)}</div>${dayTile(type)}${skiTile(ski)}
     </div>`;
   }).join('')}</div></div>`;
 }
