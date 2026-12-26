@@ -25,9 +25,8 @@ const SNOW = (() => {
     return Math.min(25, Math.max(3, slr));
   }
 
-  // Measured snow per inch of water (calibration `snow_ratio`, from tools/snow_ratio.py): what Alta
-  // actually got, total new snow ÷ total water, by the air temperature while it fell, so rain counts
-  // as no snow. Knots are [°F, ratio] at the height they were measured; `offset_f` moves the forecast
+  // Measured snow per unit of water (`snow_ratio`, from tools/snow_ratio.py): what stations actually
+  // got, new snow ÷ its water, by the air temperature while it fell, so rain counts as no snow. Knots are [°F, ratio] at the height they were measured; `offset_f` moves the forecast
   // point's temperature to that height. Straight lines between knots, flat beyond the ends.
   function measuredRatio(table, tempF) {
     const k = table.knots, t = tempF + (table.offset_f || 0);
@@ -40,7 +39,8 @@ const SNOW = (() => {
 
   // One hour of one model: corrected water, how much fell as snow, and inches of snow. With a
   // measured table the snow is water × measured ratio, and `slr` is per inch of the water that fell
-  // as snow; without one (Palisades Tahoe), the rain/snow split and the Kuchera ratio.
+  // as snow; without one, the rain/snow split and the Kuchera ratio, which reads too
+  // deep in the cold (the Alps' measured table is in data/resorts.json, from tools/snow_ratio.py).
   function hour({ water, tempF, temp700F }, factor, table) {
     if (water == null || tempF == null) return null;
     const w = water * factor;

@@ -4,7 +4,8 @@
 // Alps version: the Alpine models (DWD ICON, MeteoSwiss ICON-CH, Meteo-France AROME, ECMWF, GFS);
 // no NWS or SNOTEL here. Resorts near a Swiss SLF station get corrections measured there
 // (tools/calibrate_alps.py: snowfall factors, model weights, temperature bias); the rest use model
-// water as is. Snow comes from the rain/snow split and the Kuchera ratio (snow.js). Internally everything stays in
+// water as is. Snow comes from a snow-to-water ratio measured in the Alps, by temperature
+// (tools/snow_ratio.py). Internally everything stays in
 // inches, °F, mph and feet as in the original; units.js converts what the pages show.
 
 const POINT = { lat: 45.9612, lon: 6.9462, elevM: 2266, ft: 7434 };
@@ -30,12 +31,16 @@ const MODELS = [
   { id: 'icon_seamless', name: 'ICON', long: 'DWD ICON-D2 (2 km) then ICON-EU and ICON global', color: 'var(--s3)' },
   { id: 'ecmwf_ifs', name: 'ECMWF', long: 'European model (IFS HRES 9 km)', color: 'var(--s4)' },
   { id: 'gfs_global', name: 'GFS', long: 'NOAA Global Forecast System', color: 'var(--s5)' },
+  // Added after a test of eight more models at 90+ SLF study plots, 19-25 Dec 2026: these two cut the
+  // blend's average miss; the others (UK, Canada, Japan, China, Denmark, Netherlands) didn't do so at every lead
+  { id: 'ecmwf_aifs025_single', name: 'AIFS', long: "ECMWF's AI model (AIFS, 25 km)", color: 'var(--s6)' },
+  { id: 'italia_meteo_arpae_icon_2i', name: 'ICON-2I', long: 'ItaliaMeteo ICON-2I (2 km), to 3 days', color: 'var(--s7)' },
 ];
 // Each ensemble is corrected with the factor measured for its parent model. The GFS ensemble
 // stays on one grid throughout, so its correction is held at the 4-day value, before the
 // deterministic GFS's day-5 jump.
 const ENSEMBLES = [
-  { id: 'ecmwf_ifs025', suffix: 'ecmwf_ifs025_ensemble', parent: 'ecmwf_ifs025', maxLead: 7, name: 'ECMWF ensemble' },
+  { id: 'ecmwf_ifs025', suffix: 'ecmwf_ifs025_ensemble', parent: 'ecmwf_ifs', maxLead: 7, name: 'ECMWF ensemble' },
   { id: 'gfs025', suffix: 'ncep_gefs025', parent: 'gfs_global', maxLead: 4, name: 'GFS ensemble' },
 ];
 // Calibration is by lead day 1–7; later days reuse day 7
@@ -58,9 +63,12 @@ function mstOf(key) {
   const h = (hourOf(key) - (isDst(dateOf(key)) ? 1 : 0) + 24) % 24;
   return { month: +key.slice(5, 7), block: Math.floor(h / 3) };
 }
-// `wet`: the model has 0.01"+ this hour. Sensors read closer to the models while it snows than on
-// clear nights, so storm hours get the calibration's storm-hour adjustment on top.
+// `wet`: the model has precipitation this hour. Sensors read closer to the models while it snows than
+// on clear nights, so storm hours get the calibration's storm-hour adjustment on top, or, where the
+// calibration says so (temperature_dry_only: the Alps, measured in a mostly dry week), no correction:
+// up to 2 °F of it turned snow to rain and made storms at the stations read 30% too low.
 function tempBiasAt(calib, roll, model, lead, key, wet = false) {
+  if (wet && calib?.temperature_dry_only) return 0;
   const { month, block } = mstOf(key);
   const a = calib?.temperature_bias_month_3h?.[model]?.[month]?.[block] ?? 0;
   const b = roll?.[model]?.[lead]?.[block];
@@ -146,10 +154,11 @@ const SNOW_ALERT = /winter storm|winter weather|blizzard|heavy snow|snow squall|
 
 // ---------- resorts ----------
 let resortsP = null;
+let alpsRatio = null;   // resorts.json snow_ratio: the measured snow-to-water curve build() uses
 async function loadResorts() {
-  resortsP ||= getJSON('data/resorts.json').then(c => c.resorts.map(r => ({
+  resortsP ||= getJSON('data/resorts.json').then(c => { alpsRatio = c.snow_ratio || null; return c.resorts.map(r => ({
     ...r, tz: r.tz || TZ, point: { ...r.point, elevM: Math.round(r.point.ft * 0.3048), tz: r.tz || TZ },
-  }))).catch(e => { resortsP = null; throw e; });
+  })); }).catch(e => { resortsP = null; throw e; });
   return resortsP;
 }
 // "My location" (resorts.html): only when tapped, the phone's position rounded to 2 decimals
@@ -172,7 +181,7 @@ function hereResort() {
   return { id: 'here', here: true, name: 'My location', canyon: 'Your position, rounded to about 1 km', tz: TZ,
     point: { lat: h.lat, lon: h.lon, elevM, ft: elevM == null ? null : elevM * 3.28084, tz: TZ }, cams: { youtube: [] }, maps: [] };
 }
-const resortById = async id => { if (id === 'here') return hereResort(); const rs = await loadResorts(); return rs.find(r => r.id === id) || rs[0]; };
+const resortById = async id => { const rs = await loadResorts(); if (id === 'here') return hereResort(); return rs.find(r => r.id === id) || rs[0]; };
 
 // ---------- fetching ----------
 const CACHE_MIN = 20;
@@ -316,8 +325,8 @@ function build({ data, errors }) {
   const nowIdx = Math.max(0, det.time.indexOf(nowKey));
   const windFactor = data.corrections?.wind?.active ? data.corrections.wind : null;
   const roll = data.corrections?.temperature?.bias || null;
-  // Measured snow-to-water ratios (Utah resorts; Palisades Tahoe has none yet and keeps Kuchera)
-  const table = calib?.snow_ratio || null;
+  // Measured snow-to-water ratio: the resort's own if it ever has one, else the Alps curve
+  const table = calib?.snow_ratio || alpsRatio;
   // Hours already measured on Alta's mid-mountain plot (9,662 ft) count what fell, for every model,
   // ensemble run and NWS alike, so a day under way is what fell so far plus the forecast for the
   // rest. Open-Meteo's hours and Alta's both end at their time.
@@ -345,7 +354,7 @@ function build({ data, errors }) {
     const per = {};
     for (const m of MODELS) {
       const g = v => det[`${v}_${m.id}`]?.[i] ?? null;
-      const bias = tempBiasAt(calib, roll, m.id, lead, t, (det[`precipitation_${m.id}`]?.[i] ?? 0) >= 0.01);
+      const bias = tempBiasAt(calib, roll, m.id, lead, t, (det[`precipitation_${m.id}`]?.[i] ?? 0) > 0);
       const x = {
         water: g('precipitation'), tempRaw: g('temperature_2m'), temp700F: g('temperature_700hPa'),
         app: g('apparent_temperature'), rh: g('relative_humidity_2m'), ws: g('wind_speed_10m'),
@@ -379,7 +388,7 @@ function build({ data, errors }) {
       for (const mb of members) {
         if (ei == null || mb.p[ei] == null || mb.t[ei] == null) continue;
         const ml = Math.min(lead, mb.ens.maxLead);
-        const r = SNOW.hour({ water: mb.p[ei], tempF: mb.t[ei] + tempBiasAt(calib, roll, mb.ens.parent, ml, t, mb.p[ei] >= 0.01) },
+        const r = SNOW.hour({ water: mb.p[ei], tempF: mb.t[ei] + tempBiasAt(calib, roll, mb.ens.parent, ml, t, mb.p[ei] > 0) },
           factorAt(calib, mb.ens.parent, ml) * directionAt(calib, mb.ens.parent, sector), table);
         s += r.snow; w += r.water;
       }
@@ -447,7 +456,7 @@ function build({ data, errors }) {
         const w = obs ? obs.water : mb.p[i], tf = mb.t[i];
         if (w == null || tf == null) return;
         const ml = Math.min(lead, mb.ens.maxLead);
-        const s = obs ? obs.snow : SNOW.hour({ water: w, tempF: tf + tempBiasAt(calib, roll, mb.ens.parent, ml, t, w >= 0.01) },
+        const s = obs ? obs.snow : SNOW.hour({ water: w, tempF: tf + tempBiasAt(calib, roll, mb.ens.parent, ml, t, w > 0) },
           factorAt(calib, mb.ens.parent, ml) * directionAt(calib, mb.ens.parent, flowSector(flowDeg[dateOf(t)])), table).snow;
         memberDay[j][day] = (memberDay[j][day] || 0) + s;
         memberPeriod[j][per] = (memberPeriod[j][per] || 0) + s;

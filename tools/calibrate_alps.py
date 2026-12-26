@@ -13,20 +13,24 @@ grows; corrections are shrunk towards "no change" while there are few snow days.
 Writes, per resort that has a station:
   factors[model][lead]                 snowfall multiplier (forecast-data.js factorAt)
   blend_weights[model][lead]           how much each model counts in the blend (weightsAt)
-  temperature_bias_month_3h[model][m]  °F to add per 3-hour block (tempBiasAt)
+  temperature_bias_month_3h[model][m]  °F to add per 3-hour block in dry hours (tempBiasAt)
 and sets resorts.json "calibration" to say which stations and when.
 
-Usage: python3 tools/calibrate_alps.py   (from the repo root)
+Usage: python3 tools/calibrate_alps.py [--refit]   (from the repo root)
+  --refit: work the corrections out again from the saved history, without fetching new days
 """
 import json, math, os, sys, time, urllib.request, urllib.parse
 from datetime import datetime, timedelta, timezone
 
 SLF = 'https://measurement-api.slf.ch/public/api'
 PREV = 'https://previous-runs-api.open-meteo.com/v1/forecast'
-MODELS = ['meteoswiss_icon_seamless', 'meteofrance_seamless', 'icon_seamless', 'ecmwf_ifs', 'gfs_global']
+MODELS = ['meteoswiss_icon_seamless', 'meteofrance_seamless', 'icon_seamless', 'ecmwf_ifs', 'gfs_global',
+          'ecmwf_aifs025_single', 'italia_meteo_arpae_icon_2i']
 LEADS = range(1, 8)
 MAX_KM, MAX_DZ = 30, 700
 KEEP_DAYS = 150
+# The history holds Open-Meteo's own snowfall, which is 0.7 cm per mm of water (7:1)
+OM_RATIO = 7
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 HIST = os.path.join(ROOT, 'data', 'calibration', 'history.json')
 
@@ -81,9 +85,15 @@ def shrink(x, n, k, lo, hi, base=1.0):
 def main():
     resorts_path = os.path.join(ROOT, 'data', 'resorts.json')
     doc = json.load(open(resorts_path))
+    # The factors multiply the app's snow, which uses the measured curve (tools/snow_ratio.py), so
+    # forecasts are put on its scale, at a usual storm temperature (26.6 °F, -3 °C), before comparing
+    kn = doc['snow_ratio']['knots']
+    (t0, r0), (t1, r1) = next((a, b) for a, b in zip(kn, kn[1:]) if a[0] <= 26.6 <= b[0])
+    TO_APP = (r0 + (r1 - r0) * (26.6 - t0) / (t1 - t0)) / OM_RATIO
     hist = json.load(open(HIST)) if os.path.exists(HIST) else {'snow': {}, 'temp': {}}
     plots = get(SLF + '/study-plot/stations')
     imis = [s for s in get(SLF + '/imis/stations') if s.get('type', '').startswith('SNOW')]
+    refit = '--refit' in sys.argv[1:]
     now = datetime.now(timezone.utc)
     today = now.strftime('%Y-%m-%d')
 
@@ -94,7 +104,7 @@ def main():
         pick[r['id']] = (nearest(plots, p['lon'], p['lat'], elev), nearest(imis, p['lon'], p['lat'], elev))
 
     # ---- new snow at the study plots: obs and each model's 06-06 UTC sum per lead ----
-    for code in sorted({v[0][0]['code'] for v in pick.values() if v[0]}):
+    for code in [] if refit else sorted({v[0][0]['code'] for v in pick.values() if v[0]}):
         s = next(x for x in plots if x['code'] == code)
         print('plot', code, s['label'], file=sys.stderr)
         obs = get(f'{SLF}/study-plot/station/{code}/measurements?period_in_days=7')
@@ -111,7 +121,7 @@ def main():
             H[end.strftime('%Y-%m-%d')] = row
 
     # ---- air temperature at the IMIS stations: hourly obs against each model, kept as daily sums per 3-hour block ----
-    for code in sorted({v[1][0]['code'] for v in pick.values() if v[1]}):
+    for code in [] if refit else sorted({v[1][0]['code'] for v in pick.values() if v[1]}):
         s = next(x for x in imis if x['code'] == code)
         print('imis', code, s['label'], file=sys.stderr)
         obs = get(f'{SLF}/imis/station/{code}/measurements?period_in_days=7')
@@ -161,10 +171,10 @@ def main():
             for m in MODELS:
                 cal['factors'][m], mae = {}, {}
                 for L in LEADS:
-                    pr = [(x['obs'], x['f'][m][str(L)]) for x in rows if str(L) in x.get('f', {}).get(m, {})]
+                    pr = [(x['obs'], x['f'][m][str(L)] * TO_APP) for x in rows if str(L) in x.get('f', {}).get(m, {})]
                     so, sm = sum(p[0] for p in pr), sum(p[1] for p in pr)
                     n = sum(1 for p in pr if p[0] >= 1)
-                    cal['factors'][m][str(L)] = shrink(so / sm, n, 8, 0.6, 1.6) if sm >= 3 and so > 0 else 1.0
+                    cal['factors'][m][str(L)] = shrink(so / sm, n, 8, 0.6, 1.6) if sm >= 3 * TO_APP and so > 0 else 1.0
                     mae[L] = (sum(abs(p[0] - p[1]) for p in pr if p[0] >= 1 or p[1] >= 1) / max(1, n), n) if pr else None
                 cal['blend_weights'][m] = mae
             # weights: models that missed less on snow days count more (relative to the average model)
@@ -178,6 +188,9 @@ def main():
         if sta:
             days = hist['temp'].get(sta[0]['code'], {})
             cal['temp_station'] = info['temp_station'] = f"{sta[0]['label']} ({sta[0]['code']}, {round(sta[0]['elevation'])} m, {sta[1]:.0f} km)"
+            # not applied while it snows or rains: the days it's measured on are mostly dry, and dry-weather
+            # inversions don't say how far off the models are in a storm (forecast-data.js tempBiasAt)
+            cal['temperature_dry_only'] = True
             cal['temperature_bias_month_3h'] = {}
             for m in MODELS:
                 blocks = []

@@ -21,8 +21,10 @@ Then open http://localhost:8080 (the short page addresses like `/resorts` need t
 - **Ski day types** (`daytypes.js`, pictures in `img/days`): each day's name and mini picture (Bluebird pow, Storm day, Flat light…),
   from the snow, sun, wind and temperature forecast for 9:00–16:00 at mid-mountain.
 - **Forecast models** (`forecast-data.js`): MeteoSwiss ICON-CH1/CH2, Météo-France AROME/ARPEGE, DWD ICON-D2/EU/global,
-  ECMWF IFS HRES and GFS, blended; ECMWF and GFS ensembles for days 5–15 and the ranges. No NWS, SNOTEL or measured
-  per-resort corrections yet, so snow is model water × the rain/snow split and the Kuchera ratio (`snow.js`).
+  ECMWF IFS HRES, ECMWF's AI model AIFS, ItaliaMeteo ICON-2I and GFS, averaged; ECMWF and GFS ensembles for days 5–15 and the ranges. Snow is model water ×
+  a snow-to-water ratio measured in the Alps, by temperature (`tools/snow_ratio.py`: Alta's measured curve, set to the
+  Swiss average from Magnusson and Jonas 2025 and updated with the new snow SLF observers weigh each day), with small
+  per-resort corrections from SLF stations (`tools/calibrate_alps.py`).
   The snow level is the models' own snowfall height.
 - **Units** (`units.js`): metric by default, US units as an option on the home page. The maths inside stays in
   inches, °F, mph and feet, as in the original.
