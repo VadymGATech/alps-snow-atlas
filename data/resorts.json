@@ -911,5 +911,48 @@
    },
    "conditions": "https://www.skiresort.com/en/ski-resort/les-portes-du-soleil-morzine-avoriaz-les-gets-chatel-morgins-champery/snow-report/"
   }
- ]
+ ],
+ "snow_ratio": {
+  "what": "Snow per unit of water by air temperature while it falls, measured in the Alps; counts rain as no snow (tools/snow_ratio.py)",
+  "knots": [
+   [
+    15.6,
+    13.41
+   ],
+   [
+    20.7,
+    11.6
+   ],
+   [
+    22.3,
+    10.36
+   ],
+   [
+    24.6,
+    9.43
+   ],
+   [
+    27.7,
+    8.58
+   ],
+   [
+    30.2,
+    8.04
+   ],
+   [
+    32.5,
+    7.74
+   ],
+   [
+    34.7,
+    3.3
+   ],
+   [
+    40.8,
+    0.25
+   ]
+  ],
+  "days": 80,
+  "updated": "2026-12-25"
+ }
 }

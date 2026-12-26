@@ -24,15 +24,13 @@ from datetime import datetime, timedelta, timezone
 
 SLF = 'https://measurement-api.slf.ch/public/api'
 PREV = 'https://previous-runs-api.open-meteo.com/v1/forecast'
-MODELS = ['meteoswiss_icon_seamless', 'meteofrance_seamless', 'icon_seamless', 'ecmwf_ifs', 'gfs_global']
+MODELS = ['meteoswiss_icon_seamless', 'meteofrance_seamless', 'icon_seamless', 'ecmwf_ifs', 'gfs_global',
+          'ecmwf_aifs025_single', 'italia_meteo_arpae_icon_2i']
 LEADS = range(1, 8)
 MAX_KM, MAX_DZ = 30, 700
 KEEP_DAYS = 150
-# The history holds Open-Meteo's own snowfall, which is 0.7 cm per mm of water. The app makes about
-# 1 cm per mm (snow.js, 10:1), and the factors multiply the app's snow, so forecasts are put on the
-# app's scale before they are compared with the stations.
-OM_CM_PER_MM, APP_CM_PER_MM = 0.7, 1.0
-TO_APP = APP_CM_PER_MM / OM_CM_PER_MM
+# The history holds Open-Meteo's own snowfall, which is 0.7 cm per mm of water (7:1)
+OM_RATIO = 7
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 HIST = os.path.join(ROOT, 'data', 'calibration', 'history.json')
 
@@ -87,6 +85,11 @@ def shrink(x, n, k, lo, hi, base=1.0):
 def main():
     resorts_path = os.path.join(ROOT, 'data', 'resorts.json')
     doc = json.load(open(resorts_path))
+    # The factors multiply the app's snow, which uses the measured curve (tools/snow_ratio.py), so
+    # forecasts are put on its scale, at a usual storm temperature (26.6 °F, -3 °C), before comparing
+    kn = doc['snow_ratio']['knots']
+    (t0, r0), (t1, r1) = next((a, b) for a, b in zip(kn, kn[1:]) if a[0] <= 26.6 <= b[0])
+    TO_APP = (r0 + (r1 - r0) * (26.6 - t0) / (t1 - t0)) / OM_RATIO
     hist = json.load(open(HIST)) if os.path.exists(HIST) else {'snow': {}, 'temp': {}}
     plots = get(SLF + '/study-plot/stations')
     imis = [s for s in get(SLF + '/imis/stations') if s.get('type', '').startswith('SNOW')]

@@ -5,7 +5,8 @@
   --s3: #199e70;  /* ICON */
   --s4: #c98500;  /* ECMWF */
   --s5: #d65ba0;  /* GFS */
-  --s7: #9085e9;  /* NWS */
+  --s6: #35b3c4;  /* AIFS */
+  --s7: #9085e9;  /* ICON-2I */
   --powder: #f08a24;
 }
 .fc .page-main { max-width: 1080px; }

@@ -16,24 +16,17 @@ const SNOW = (() => {
 
   // Kuchera snow ratio: uses the warmest temperature in the column (here the 2 m temperature at
   // 9,895 ft and, where the model has it, the 700 hPa temperature, which sits near Alta's ridgeline).
-  // SLR = 12 + 2(271.16 − T) when T > 271.16 K, else 12 + (271.16 − T). Clamped to 3–SLR_MAX.
-  // Plain Kuchera climbs to 14–20:1 in the cold, but what's measured in the Alps doesn't: at 97 SLF
-  // study plots (new snow of 19–25 Dec 2026 against forecasts 1–3 days ahead) storms at −3 to −6 °C
-  // lay at 8–10:1 while Kuchera gave 14:1, so cold storms came out about 1.6 times too deep. Capped
-  // at 10:1 (100 kg/m³, the usual density of a day's new snow) the totals fit and the average miss
-  // fell at every lead day.
-  const SLR_MAX = 10;
+  // SLR = 12 + 2(271.16 − T) when T > 271.16 K, else 12 + (271.16 − T). Clamped to 3–25.
   function kuchera(...tempsF) {
     const t = tempsF.filter(v => v != null);
     if (!t.length) return null;
     const k = (Math.max(...t) - 32) * 5 / 9 + 273.15;
     const slr = k > 271.16 ? 12 + 2 * (271.16 - k) : 12 + (271.16 - k);
-    return Math.min(SLR_MAX, Math.max(3, slr));
+    return Math.min(25, Math.max(3, slr));
   }
 
-  // Measured snow per inch of water (calibration `snow_ratio`, from tools/snow_ratio.py): what Alta
-  // actually got, total new snow ÷ total water, by the air temperature while it fell, so rain counts
-  // as no snow. Knots are [°F, ratio] at the height they were measured; `offset_f` moves the forecast
+  // Measured snow per unit of water (`snow_ratio`, from tools/snow_ratio.py): what stations actually
+  // got, new snow ÷ its water, by the air temperature while it fell, so rain counts as no snow. Knots are [°F, ratio] at the height they were measured; `offset_f` moves the forecast
   // point's temperature to that height. Straight lines between knots, flat beyond the ends.
   function measuredRatio(table, tempF) {
     const k = table.knots, t = tempF + (table.offset_f || 0);
@@ -46,7 +39,8 @@ const SNOW = (() => {
 
   // One hour of one model: corrected water, how much fell as snow, and inches of snow. With a
   // measured table the snow is water × measured ratio, and `slr` is per inch of the water that fell
-  // as snow; without one (Palisades Tahoe), the rain/snow split and the capped Kuchera ratio.
+  // as snow; without one, the rain/snow split and the Kuchera ratio, which reads too
+  // deep in the cold (the Alps' measured table is in data/resorts.json, from tools/snow_ratio.py).
   function hour({ water, tempF, temp700F }, factor, table) {
     if (water == null || tempF == null) return null;
     const w = water * factor;

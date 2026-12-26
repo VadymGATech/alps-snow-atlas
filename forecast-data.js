@@ -4,7 +4,8 @@
 // Alps version: the Alpine models (DWD ICON, MeteoSwiss ICON-CH, Meteo-France AROME, ECMWF, GFS);
 // no NWS or SNOTEL here. Resorts near a Swiss SLF station get corrections measured there
 // (tools/calibrate_alps.py: snowfall factors, model weights, temperature bias); the rest use model
-// water as is. Snow comes from the rain/snow split and the Kuchera ratio capped at 10:1 (snow.js). Internally everything stays in
+// water as is. Snow comes from a snow-to-water ratio measured in the Alps, by temperature
+// (tools/snow_ratio.py). Internally everything stays in
 // inches, °F, mph and feet as in the original; units.js converts what the pages show.
 
 const POINT = { lat: 45.9612, lon: 6.9462, elevM: 2266, ft: 7434 };
@@ -30,6 +31,10 @@ const MODELS = [
   { id: 'icon_seamless', name: 'ICON', long: 'DWD ICON-D2 (2 km) then ICON-EU and ICON global', color: 'var(--s3)' },
   { id: 'ecmwf_ifs', name: 'ECMWF', long: 'European model (IFS HRES 9 km)', color: 'var(--s4)' },
   { id: 'gfs_global', name: 'GFS', long: 'NOAA Global Forecast System', color: 'var(--s5)' },
+  // Added after a test of eight more models at 90+ SLF study plots, 19-25 Dec 2026: these two cut the
+  // blend's average miss; the others (UK, Canada, Japan, China, Denmark, Netherlands) didn't do so at every lead
+  { id: 'ecmwf_aifs025_single', name: 'AIFS', long: "ECMWF's AI model (AIFS, 25 km)", color: 'var(--s6)' },
+  { id: 'italia_meteo_arpae_icon_2i', name: 'ICON-2I', long: 'ItaliaMeteo ICON-2I (2 km), to 3 days', color: 'var(--s7)' },
 ];
 // Each ensemble is corrected with the factor measured for its parent model. The GFS ensemble
 // stays on one grid throughout, so its correction is held at the 4-day value, before the
@@ -149,10 +154,11 @@ const SNOW_ALERT = /winter storm|winter weather|blizzard|heavy snow|snow squall|
 
 // ---------- resorts ----------
 let resortsP = null;
+let alpsRatio = null;   // resorts.json snow_ratio: the measured snow-to-water curve build() uses
 async function loadResorts() {
-  resortsP ||= getJSON('data/resorts.json').then(c => c.resorts.map(r => ({
+  resortsP ||= getJSON('data/resorts.json').then(c => { alpsRatio = c.snow_ratio || null; return c.resorts.map(r => ({
     ...r, tz: r.tz || TZ, point: { ...r.point, elevM: Math.round(r.point.ft * 0.3048), tz: r.tz || TZ },
-  }))).catch(e => { resortsP = null; throw e; });
+  })); }).catch(e => { resortsP = null; throw e; });
   return resortsP;
 }
 // "My location" (resorts.html): only when tapped, the phone's position rounded to 2 decimals
@@ -175,7 +181,7 @@ function hereResort() {
   return { id: 'here', here: true, name: 'My location', canyon: 'Your position, rounded to about 1 km', tz: TZ,
     point: { lat: h.lat, lon: h.lon, elevM, ft: elevM == null ? null : elevM * 3.28084, tz: TZ }, cams: { youtube: [] }, maps: [] };
 }
-const resortById = async id => { if (id === 'here') return hereResort(); const rs = await loadResorts(); return rs.find(r => r.id === id) || rs[0]; };
+const resortById = async id => { const rs = await loadResorts(); if (id === 'here') return hereResort(); return rs.find(r => r.id === id) || rs[0]; };
 
 // ---------- fetching ----------
 const CACHE_MIN = 20;
@@ -319,8 +325,8 @@ function build({ data, errors }) {
   const nowIdx = Math.max(0, det.time.indexOf(nowKey));
   const windFactor = data.corrections?.wind?.active ? data.corrections.wind : null;
   const roll = data.corrections?.temperature?.bias || null;
-  // Measured snow-to-water ratios (Utah resorts; Palisades Tahoe has none yet and keeps Kuchera)
-  const table = calib?.snow_ratio || null;
+  // Measured snow-to-water ratio: the resort's own if it ever has one, else the Alps curve
+  const table = calib?.snow_ratio || alpsRatio;
   // Hours already measured on Alta's mid-mountain plot (9,662 ft) count what fell, for every model,
   // ensemble run and NWS alike, so a day under way is what fell so far plus the forecast for the
   // rest. Open-Meteo's hours and Alta's both end at their time.
