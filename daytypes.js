@@ -1,5 +1,5 @@
-// Ski day types: one name and one picture (img/days/<id>.svg) for what a day should feel like, from the
-// forecast hours of build() in forecast-data.js. Shown under each day of the 15-day strip (snowbars.js)
+// Ski day types: one name, a small icon (DAY_ICON) and a wide picture (img/days/<id>.svg) for what
+// a day should feel like, from the forecast hours of build() in forecast-data.js. The icon and name are shown under each day of the 15-day strip (snowbars.js)
 // and, on a resort's page, spelled out for the day tapped. Rules are tested by tools/test_daytypes.js.
 //
 // A day is judged on its lift hours, 9:00 to 16:00, the night before (from 16:00, when the lifts closed)
@@ -110,12 +110,43 @@ function dayType(b, date) {
   return type ? { ...type, facts, rough: date >= addDays(b.today, DAY_ROUGH) } : null;
 }
 
-// Each picture is a wide scene with its subject in the middle: the strip shows the middle square, the
-// tapped day the whole of it
-const dayPic = t => `<img class="dt-pic" src="img/days/${t.id}.svg" width="44" height="44" alt="" decoding="async">`;
+// Small line icons, one a day type, for the strip and the list of types (24 px grid; the colours are
+// set in app.css, so they follow the theme). The part above the ground is the sky, the part below the snow
+const DAY_ICON = (() => {
+  const g = (c, d) => `<g class="i-${c}">${d}</g>`;
+  const p = d => `<path d="${d}"/>`;
+  // a sun low enough to leave room for the snow line under it
+  const sun = g('sun', '<circle cx="12" cy="9" r="3.4"/>' + p('M12 2v1.3M5 9h1.3M17.7 9H19M7 4l.9.9M17 4l-.9.9'));
+  const cloud = g('cloud', p('M7 13.5h10a3.7 3.7 0 0 0 .3-7.4 5.3 5.3 0 0 0-10.1 1.4A3 3 0 0 0 7 13.5z'));
+  const wave = y => p(`M3 ${y}c1.5-1.6 3-1.6 4.5 0s3 1.6 4.5 0 3-1.6 4.5 0 3 1.6 4.5 0`);
+  const drift = p('M2.5 20.5c1.8-4.4 6.3-5 9-1.4 2.6-3.6 8-3.2 10 1.4');
+  const flake = (x, y, r) => [0, 60, 120].map(a => `<path transform="translate(${x} ${y}) rotate(${a})" d="M0 ${-r}V${r}"/>`).join('');
+  const dots = (...xy) => `<path class="i-dot" d="${xy.map(([x, y]) => `M${x} ${y}h.01`).join('')}"/>`;
+  return {
+    'bluebird': g('sun', '<circle cx="12" cy="12" r="4.4"/>' + p('M12 3v1.8M12 19.2V21M3 12h1.8M19.2 12H21M5.6 5.6l1.3 1.3M17.1 17.1l1.3 1.3M5.6 18.4l1.3-1.3M17.1 6.9l1.3-1.3')),
+    'bluebird-pow': sun + g('snow', drift),
+    'powder': g('snow', flake(12, 8, 5) + drift),
+    'leftover': sun + g('snow', p('M2.5 20.5c3.5-5.4 15.5-5.4 19 0M10.6 18.6l-1.3 2.8M14 18.6l-1.3 2.8')),
+    'heavy': g('rain', p('M12 3.5s-3.2 3.6-3.2 6a3.2 3.2 0 0 0 6.4 0c0-2.4-3.2-6-3.2-6z')) + g('snow', drift),
+    'storm': cloud + g('snow', p('M8 16.5l-1.2 2M12.5 16.5l-1.2 2M17 16.5l-1.2 2') + dots([5.8, 21], [10.3, 21], [14.8, 21])),
+    'flurries': cloud + g('snow', dots([8.5, 17], [15.5, 17], [12, 19.8])),
+    'dusting': sun + g('snow', dots([7, 16], [12, 16], [17, 16]) + p('M4 20h16')),
+    'choppy': sun + g('snow', p('M3 20a3 3 0 0 1 6 0 3 3 0 0 1 6 0 3 3 0 0 1 6 0')),
+    'sunny': sun + g('cloud', p('M5 16.5h14M8 20h8')),
+    'mixed': g('sun', p('M8.5 3v1.4M3 8.5h1.4M4.6 4.6l1 1M12.4 4.6l-1 1M5.8 10.9a3.5 3.5 0 1 1 5.9-3.5')) + g('cloud', p('M8 19.5h9a3.7 3.7 0 0 0 .3-7.4 5.3 5.3 0 0 0-9.8 1.4A3 3 0 0 0 8 19.5z')),
+    'flat': cloud + g('cloud', p('M5 17.2h14M8 20.5h8')),
+    'wind': g('wind', p('M3 9h10.5a2.7 2.7 0 1 0-2.6-3.5M3 13h15a2.7 2.7 0 1 1-2.6 3.5M3 17h7.5a2 2 0 1 1-1.9 2.6')),
+    'rain': cloud + g('rain', p('M8.5 16.5l-1.3 3.5M12.8 16.5L11.5 20M17 16.5L15.7 20')),
+    'spring': sun + g('leaf', p('M12 21.5V17M12 18.5c-3 .3-4.6-.8-4.8-3 2.8-.1 4.5.9 4.8 3zM12 19.5c2.6.2 4-.8 4.2-2.7-2.4-.1-3.9.8-4.2 2.7z')),
+    'slush': g('rain', p('M8.5 4s-2.3 2.7-2.3 4.5a2.3 2.3 0 0 0 4.6 0C10.8 6.7 8.5 4 8.5 4zM15.5 7s-2.3 2.7-2.3 4.5a2.3 2.3 0 0 0 4.6 0c0-1.8-2.3-4.5-2.3-4.5z') + wave(17) + wave(20.5)),
+    'icy': g('ice', p('M3 4.5h18M5 4.5l1.7 8 1.7-8M9.8 4.5L12.2 19l2.4-14.5M16 4.5l1.5 6.5L19 4.5')),
+    'cold': g('ice', p('M10 14.3V5.5a2 2 0 0 0-4 0v8.8a3.7 3.7 0 1 0 4 0zM8 9v8') + flake(17, 8, 3.8)),
+  };
+})();
+const dayIcon = t => `<svg class="dt-ico" viewBox="0 0 24 24" aria-hidden="true">${DAY_ICON[t.id]}</svg>`;
 const dayName = t => t.name.replace('&', '&amp;');
-// Under a day in the strip: the picture over its name
-const dayTile = t => t ? `<div class="dt${t.rough ? ' rough' : ''}">${dayPic(t)}<span>${dayName(t)}</span></div>` : '<div class="dt"></div>';
+// Under a day in the strip: the icon over its name
+const dayTile = t => t ? `<div class="dt${t.rough ? ' rough' : ''}">${dayIcon(t)}<span>${dayName(t)}</span></div>` : '<div class="dt"></div>';
 
 // The tapped day in full, for a resort's page: its scene (snow or rain falling in it), why it got the
 // name, what else to know, and the numbers behind it
@@ -131,4 +162,4 @@ function dayDetail(b, date) {
     <p class="dt-why">${t.rule()}.</p><p class="dt-piste"><b>Pistes:</b> likely ${dayPistes(t)}. <small>Estimated from the weather, not a piste report.</small></p>${notes.length ? `<p class="dt-notes">${notes.map(x => `<span>${x}</span>`).join('')}</p>` : ''}
     <div class="dt-facts">${n(amt(f.fresh), 'Fresh by 9:00')}${n(amt(f.falling), '9:00–16:00')}${f.sun == null ? '' : n(`${Math.round(f.sun * 100)}%`, 'Sun')}${f.high == null ? '' : n(`${U.tempTxt(f.high)}°`, 'High')}${f.gust == null ? '' : n(U.windTxt(f.gust), `Gusts ${U.windU}`)}</div>`;
 }
-const dayTypeKey = () => `<details class="dt-key"><summary>All day types</summary><ul>${DAY_TYPES.map(t => `<li>${dayPic(t)}<div><b>${dayName(t)}</b><small>${t.rule()}</small></div></li>`).join('')}</ul></details>`;
+const dayTypeKey = () => `<details class="dt-key"><summary>All day types</summary><ul>${DAY_TYPES.map(t => `<li>${dayIcon(t)}<div><b>${dayName(t)}</b><small>${t.rule()}</small></div></li>`).join('')}</ul></details>`;

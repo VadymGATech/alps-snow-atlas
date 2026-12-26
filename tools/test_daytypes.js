@@ -4,7 +4,7 @@ const fs = require('fs'), path = require('path'), vm = require('vm'), assert = r
 const root = path.join(__dirname, '..'), read = f => fs.readFileSync(path.join(root, f), 'utf8');
 globalThis.localStorage = { getItem: () => globalThis.unitsPref || null, setItem() {} };
 vm.runInThisContext(['units.js', 'snow.js', 'forecast-data.js', 'daytypes.js'].map(read).join('\n')
-  + ';globalThis.T = { DAY_TYPES, dayType, dayNotes, dayDetail, dayTile, dayTypeKey };');
+  + ';globalThis.T = { DAY_TYPES, DAY_ICON, dayType, dayNotes, dayDetail, dayTile, dayTypeKey };');
 
 // Three days of hours, sunny and -2 °C by day (-7 °C at night) unless told otherwise. before: the lift
 // day before; night: 17:00 to 9:00; lift: 10:00 to 16:00
@@ -62,6 +62,7 @@ assert.strictEqual(notes({ pm: { sun: 0 } }), 'Best sun in the morning');
 assert.strictEqual(notes({ lift: { wg: 28 } }), 'Gusty');
 assert(T.dayType({ ...full, today: '2027-01-03' }, D).rough && !T.dayType(full, D).rough);
 
+assert.deepStrictEqual(Object.keys(T.DAY_ICON).sort(), T.DAY_TYPES.map(t => t.id).sort());
 const sw = read('sw.js'), pics = fs.readdirSync(path.join(root, 'img/days')).sort();
 assert.deepStrictEqual(pics, T.DAY_TYPES.map(t => `${t.id}.svg`).sort());
 for (const p of pics) assert(sw.includes(`'img/days/${p}'`), `sw.js doesn't save ${p}`);
