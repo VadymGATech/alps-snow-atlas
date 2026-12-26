@@ -25,8 +25,8 @@ Then open http://localhost:8080 (the short page addresses like `/resorts` need t
   published tests; add or remove skis under My skis.
 - **Forecast models** (`forecast-data.js`): MeteoSwiss ICON-CH1/CH2, Météo-France AROME/ARPEGE, DWD ICON-D2/EU/global,
   ECMWF IFS HRES, ECMWF's AI model AIFS, ItaliaMeteo ICON-2I and GFS, averaged; ECMWF and GFS ensembles for days 5–15 and the ranges. Snow is model water ×
-  a snow-to-water ratio measured in the Alps, by temperature (`tools/snow_ratio.py`: Alta's measured curve, set to the
-  Swiss average from Magnusson and Jonas 2025 and updated with the new snow SLF observers weigh each day), with small
+  a snow-to-water ratio measured in the Alps, by temperature (`tools/snow_ratio.py`: MeteoSwiss stations since 2010, levelled by
+  replaying the models' forecasts for the whole 2025-26 winter against the new snow measured at 20 stations), with small
   per-resort corrections from SLF stations (`tools/calibrate_alps.py`).
   The snow level is the models' own snowfall height.
 - **Units** (`units.js`): metric by default, US units as an option on the home page. The maths inside stays in

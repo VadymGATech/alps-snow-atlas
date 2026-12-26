@@ -32,7 +32,9 @@ const MODELS = [
   { id: 'ecmwf_ifs', name: 'ECMWF', long: 'European model (IFS HRES 9 km)', color: 'var(--s4)' },
   { id: 'gfs_global', name: 'GFS', long: 'NOAA Global Forecast System', color: 'var(--s5)' },
   // Added after a test of eight more models at 90+ SLF study plots, 19-25 Dec 2026: these two cut the
-  // blend's average miss; the others (UK, Canada, Japan, China, Denmark, Netherlands) didn't do so at every lead
+  // blend's average miss; the others (UK, Canada, Japan, China, Denmark, Netherlands) didn't do so at every lead.
+  // Over the whole 2025-26 winter at 20 MeteoSwiss stations no subset, median, trimmed mean or learned
+  // weighting of these seven beat their plain average by more than about 2% on days it wasn't chosen on
   { id: 'ecmwf_aifs025_single', name: 'AIFS', long: "ECMWF's AI model (AIFS, 25 km)", color: 'var(--s6)' },
   { id: 'italia_meteo_arpae_icon_2i', name: 'ICON-2I', long: 'ItaliaMeteo ICON-2I (2 km), to 3 days', color: 'var(--s7)' },
 ];
