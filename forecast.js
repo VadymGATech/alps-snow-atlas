@@ -20,10 +20,12 @@ const chanceBg = c => c == null || c < 5 ? '' : `background: color-mix(in oklab,
 let typeDay = null;
 function renderSummary(b, res) {
   if (!b.days.some(d => d.date === typeDay)) typeDay = b.today;
+  const at = $('summary').querySelector('.st-scroll')?.scrollLeft;   // a refresh keeps the days on screen where they were
   $('summary').innerHTML = next15(b, pastDays(res, b), { pick: typeDay });
   $('day-type').innerHTML = dayDetail(b, typeDay);
   $('legend').innerHTML = snowKey() + snowLegend() + dayTypeKey();
   fitStrips();
+  if (at != null) $('summary').querySelector('.st-scroll').scrollLeft = at;
 }
 
 // Day & night as a table you swipe sideways, one column per 12 hours under its date, with the row
@@ -649,7 +651,7 @@ async function load(force) {
     }
     $('status').innerHTML = `<span class="warn">${off ? 'No signal' : 'Forecast unavailable'}</span>`;
     $('summary').innerHTML = `<div class="banner ${off ? 'info' : 'danger'}">${ICON[off ? 'wifiOff' : 'alert']}<div><b>${off ? 'No signal' : 'Forecast failed to load'}</b>${off ? 'This forecast loads when you are back in coverage.' : esc(e.message)}</div></div>`;
-    ['periods', 'hourly'].forEach(id => { $(id).innerHTML = ''; });
+    ['day-type', 'periods', 'hourly'].forEach(id => { $(id).innerHTML = ''; });
     console.error(e);
   } finally {
     $('refresh').classList.remove('spin');
