@@ -302,9 +302,13 @@ button.active { background: #ffcf4a; color: #1d1600; border-color: #ffcf4a; }
 .sk-day p { margin: 0; font-size: var(--fs-sm); color: var(--muted); }
 .sk-day h3 { margin: 1px 0 2px; font-size: var(--fs-xl); font-weight: 800; line-height: 1.15; }
 .sk-day small { display: block; font-size: var(--fs-sm); line-height: 1.35; color: var(--muted); }
-.sk-rent { margin-top: var(--sp-2); font-size: var(--fs-sm); line-height: 1.4; }
-.sk-rent p { margin: 0; }
-.sk-rent a { display: inline-flex; align-items: center; min-height: var(--tap); color: var(--accent); }
+.sk-how { margin: var(--sp-3) 0 0; font-size: var(--fs-md); line-height: 1.4; }
+.sk-how b { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-bottom: 2px; }
+.sk-how b span { padding: 1px 8px; border: 1px solid currentColor; border-radius: var(--r-pill); font-size: var(--fs-xs); color: var(--ok); }
+.sk-how b .ok { color: var(--accent); }
+.sk-how b .poor { color: var(--warn); }
+.sk-ideal { margin: var(--sp-2) 0 var(--sp-3); font-size: var(--fs-sm); line-height: 1.4; color: var(--muted); }
+.sk-ideal a { display: inline-block; padding: 12px 0; margin: -12px 0; color: var(--accent); }
 .sk-mine { --sk: var(--accent); border-top: 1px solid var(--line); margin-bottom: var(--sp-3); }
 .sk-mine summary { min-height: var(--tap); display: flex; align-items: center; font-size: var(--fs-sm); color: var(--accent); }
 .sk-mine ul { margin: 0; padding: 0; list-style: none; }

@@ -18,7 +18,7 @@ function make({ before, night, lift } = {}, date = '2027-01-10') {
 }
 const wide = { name: 'Fat', waist: 112 }, slim = { name: 'Slim', waist: 74 }, pan = { name: 'Pandora 99', waist: 99 };
 const CASES = [   // what the day needs, the pick with only the Pandora, the pick with all three
-  ['piste', {}, pan, slim], ['deep', { night: { snow: 0.7 } }, null, wide], ['fresh', { night: { snow: 0.3 } }, pan, pan],
+  ['piste', {}, pan, slim], ['deep', { night: { snow: 0.7 } }, pan, wide], ['fresh', { night: { snow: 0.3 } }, pan, pan],
   ['soft', { night: { snow: 0.1 } }, pan, pan], ['soft', { before: { snow: 0.3 } }, pan, pan],
   ['icy', { before: { water: 0.02, frac: 0 } }, null, slim],
   ['wet', { lift: { water: 0.02, frac: 0.1, tempF: 38 } }, pan, pan],
@@ -33,6 +33,11 @@ for (const [need, o, one, all, date = '2027-01-10'] of CASES) {
   assert.strictEqual(pick([]).own, null);
   assert(!/null|NaN|undefined/.test(T.skiDetail(b, date, { name: 'Verbier' }) + T.skiTile(T.skiPick(b, date))));
 }
+// Never a wider rental; how the Pandora does, and the ideal, are still said. A narrower one can be rented
+T.setSkis([pan]);
+const deep = T.skiDetail(make({ night: { snow: 0.7 } }), '2027-01-10', { name: 'Verbier' }), ice = T.skiDetail(make({ before: { water: 0.02, frac: 0 } }), '2027-01-10', { name: 'Verbier' });
+assert(deep.includes('Take your Pandora 99') && deep.includes('sinks deeper') && deep.includes('108–118 mm') && !/Rent/.test(deep));
+assert(ice.includes('Rent a carving ski') && ice.includes('How your Pandora 99 would ski') && ice.includes('Rental shops'));
 for (const n of T.SKI_NEEDS) assert(CASES.some(c => c[0] === n.id), `no case for ${n.id}`);
 assert.strictEqual(T.skiPick({ allHours: [], today: '2027-01-10' }, '2027-01-10'), null);
 T.setSkis([{ name: '<b>x', waist: 99 }]);
