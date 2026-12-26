@@ -9,6 +9,7 @@ const LIFTS_OPEN = 9, LIFTS_CLOSE = 16;
 const DAY_FRESH_IN = 4;      // 10 cm since last lifts: powder
 const DAY_STORM_IN = 2;      // 5 cm while the lifts run: skiing in the storm
 const DAY_FLURRY_IN = 0.4;   // 1 cm while the lifts run
+const DAY_SUNNY = 0.75;      // share of the lift hours with sun: a bluebird day, even if a model has a trace of snow
 const DAY_WIND_MPH = 34;     // 55 km/h gusts at mid-mountain, averaged over the lift hours: more up top, where lifts close
 const DAY_COLD_F = -4;       // -20 °C, the day's warmest "feels like"
 const DAY_ROUGH = 7;         // from this many days ahead the sky is a rough guess (drawn fainter)
@@ -20,9 +21,9 @@ const DAY_TYPES = [
   { id: 'bluebird-pow', name: 'Bluebird pow', rule: () => `${dayAmt(DAY_FRESH_IN)}+ fresh since last lifts, then sunshine`, is: d => d.fresh >= DAY_FRESH_IN && d.sun >= 0.55 },
   { id: 'powder', name: 'Powder day', rule: () => `${dayAmt(DAY_FRESH_IN)}+ fresh since last lifts, under more cloud`, is: d => d.fresh >= DAY_FRESH_IN },
   { id: 'cold', name: 'Deep freeze', rule: () => `Feels like ${U.tempTxt(DAY_COLD_F)}${U.tempU} or colder even at its warmest`, is: d => d.feels != null && d.feels <= DAY_COLD_F },
-  { id: 'flurries', name: 'Snow showers', rule: () => 'Light snow on and off, a small top-up', is: d => d.falling >= DAY_FLURRY_IN },
+  { id: 'flurries', name: 'Snow showers', rule: () => 'Light snow on and off, a small top-up', is: d => d.falling >= DAY_FLURRY_IN && !(d.sun >= DAY_SUNNY) },
   { id: 'spring', name: 'Spring laps', rule: () => 'March on: frozen overnight, sunny and soft by late morning', is: d => d.month >= 3 && d.month <= 6 && d.sun >= 0.55 && d.night <= 32 && d.high >= 37 },
-  { id: 'bluebird', name: 'Bluebird', rule: () => `Sun nearly all day, less than ${dayAmt(DAY_FRESH_IN)} fresh`, is: d => d.sun >= 0.75 },
+  { id: 'bluebird', name: 'Bluebird', rule: () => `Sun nearly all day, less than ${dayAmt(DAY_FRESH_IN)} fresh`, is: d => d.sun >= DAY_SUNNY },
   { id: 'mixed', name: 'Sun & clouds', rule: () => 'Sun for a good part of the day', is: d => d.sun >= 0.35 },
   { id: 'flat', name: 'Flat light', rule: () => 'Grey sky, hard to read the snow: bring a low-light lens', is: d => d.sun != null },
 ];
