@@ -2,9 +2,9 @@
 // maths in snow.js. Used by forecast.html (full page), resorts.html (the resort cards) and
 // backcountry.html (map panel). The resorts are in data/resorts.json; the first is the default.
 // Alps version: the Alpine models (DWD ICON, MeteoSwiss ICON-CH, Meteo-France AROME, ECMWF, GFS);
-// no NWS or SNOTEL here. Resorts near a Swiss SLF station get corrections measured there
-// (tools/calibrate_alps.py: snowfall factors, model weights, temperature bias); the rest use model
-// water as is. Snow comes from a snow-to-water ratio measured in the Alps, by temperature
+// no NWS or SNOTEL here. Each resort's snowfall is corrected from the Swiss snow stations around it
+// (tools/local_snow.py), fading to no change where none is near, and its temperature from the nearest
+// automatic station (tools/calibrate_alps.py). Snow comes from a snow-to-water ratio measured in the Alps, by temperature
 // (tools/snow_ratio.py). Internally everything stays in
 // inches, °F, mph and feet as in the original; units.js converts what the pages show.
 
@@ -295,7 +295,7 @@ async function fetchAll(force, resortId = 'alta', onSaved) {
 }
 async function fetchFresh(r, last) {
   const jobs = {
-    // A resort's measured corrections (tools/calibrate_alps.py), where it has an SLF station nearby
+    // A resort's measured corrections (tools/calibrate_alps.py), where stations are nearby
     ...(r.calibration ? { calib: getJSON(`data/${r.id}_calibration.json?${r.calibration.updated}`) } : {}),
     // From three days back: whether today's pistes are refrozen depends on those days (daytypes.js)
     det: getForecast(omQuery({ hourly: HOURLY_VARS.join(','), models: MODELS.map(m => m.id).join(','), past_days: 3 }, r.point), r.here),
