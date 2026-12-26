@@ -270,6 +270,8 @@ button.active { background: #ffcf4a; color: #1d1600; border-color: #ffcf4a; }
 @keyframes dt-rain { to { -webkit-mask-position: 0 40px; mask-position: 0 40px; } }
 @media (prefers-reduced-motion: reduce) { .dt-fx { animation: none !important; } }
 .dt-why { margin: var(--sp-3) 0 0; font-size: var(--fs-md); line-height: 1.4; }
+.dt-piste { margin: var(--sp-1) 0 0; font-size: var(--fs-md); line-height: 1.4; }
+.dt-piste small { color: var(--muted); font-size: var(--fs-xs); }
 .dt-notes { display: flex; flex-wrap: wrap; gap: 6px; margin: var(--sp-2) 0 0; }
 .dt-notes span { padding: 4px 10px; border-radius: var(--r-pill); background: var(--accent-soft); font-size: var(--fs-sm); font-weight: 650; }
 .dt-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(58px, 1fr)); gap: var(--sp-2) var(--sp-1); margin: var(--sp-3) 0; }
