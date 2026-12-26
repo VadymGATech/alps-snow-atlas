@@ -18,9 +18,10 @@ const chanceBg = c => c == null || c < 5 ? '' : `background: color-mix(in oklab,
 // ---------- renderers ----------
 // Next 15 days (snowbars.js), and the kind of ski day the tapped one looks like (daytypes.js)
 let typeDay = null, lastSummary = null;
-function renderSummary(b, res, at) {
+function renderSummary(b, res) {
   lastSummary = [b, res];
   if (!b.days.some(d => d.date === typeDay)) typeDay = b.today;
+  const at = $('summary').querySelector('.st-scroll')?.scrollLeft;   // a refresh keeps the days on screen where they were
   $('summary').innerHTML = next15(b, pastDays(res, b), { pick: typeDay });
   $('day-type').innerHTML = dayDetail(b, typeDay);
   $('ski-pick').innerHTML = skiDetail(b, typeDay, R);
@@ -28,12 +29,8 @@ function renderSummary(b, res, at) {
   fitStrips();
   if (at != null) $('summary').querySelector('.st-scroll').scrollLeft = at;
 }
-// My skis changed: draw the picks again, with the strip where it was swiped to
-function redrawSkis() {
-  if (!lastSummary) return;
-  const at = $('summary').querySelector('.st-scroll')?.scrollLeft;
-  renderSummary(...lastSummary, at);
-}
+// My skis changed: draw the picks again
+const redrawSkis = () => { if (lastSummary) renderSummary(...lastSummary); };
 
 // Day & night as a table you swipe sideways, one column per 12 hours under its date, with the row
 // names pinned on the left: the snow as a bar under its likely range, what decides it, then
@@ -658,7 +655,7 @@ async function load(force) {
     }
     $('status').innerHTML = `<span class="warn">${off ? 'No signal' : 'Forecast unavailable'}</span>`;
     $('summary').innerHTML = `<div class="banner ${off ? 'info' : 'danger'}">${ICON[off ? 'wifiOff' : 'alert']}<div><b>${off ? 'No signal' : 'Forecast failed to load'}</b>${off ? 'This forecast loads when you are back in coverage.' : esc(e.message)}</div></div>`;
-    ['periods', 'hourly'].forEach(id => { $(id).innerHTML = ''; });
+    ['day-type', 'periods', 'hourly'].forEach(id => { $(id).innerHTML = ''; });
     console.error(e);
   } finally {
     $('refresh').classList.remove('spin');

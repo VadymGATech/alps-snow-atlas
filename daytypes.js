@@ -1,29 +1,42 @@
-// Ski day types: one name and one small picture (img/days/<id>.svg) for what a day should feel like,
-// from the forecast hours of build() in forecast-data.js. Shown under each day of the 15-day strip
-// (snowbars.js) and, on a resort's page, spelled out for the day tapped.
+// Ski day types: one name and one picture (img/days/<id>.svg) for what a day should feel like, from the
+// forecast hours of build() in forecast-data.js. Shown under each day of the 15-day strip (snowbars.js)
+// and, on a resort's page, spelled out for the day tapped. Rules are tested by tools/test_daytypes.js.
 //
-// A day is judged on its lift hours, 9:00 to 16:00, plus the snow that fell since the lifts closed the
-// afternoon before. The first type in DAY_TYPES whose `is` is true wins, so what would spoil or make
-// the day (lifts on hold, rain, fresh snow) comes before what the sky looks like.
+// A day is judged on its lift hours, 9:00 to 16:00, the night before (from 16:00, when the lifts closed)
+// and the lift day before that. The first type in DAY_TYPES whose `is` is true wins, so what would spoil
+// or make the day (wind, rain, fresh snow) comes before what the sky looks like.
 const LIFTS_OPEN = 9, LIFTS_CLOSE = 16;
 const DAY_FRESH_IN = 4;      // 10 cm since last lifts: powder
+const DAY_LEFT_IN = 6;       // 15 cm in the 24 h before that: still some to find the day after
+const DAY_DUST_IN = 2;       // 5 cm: a fresh layer on the pistes
 const DAY_STORM_IN = 2;      // 5 cm while the lifts run: skiing in the storm
 const DAY_FLURRY_IN = 0.4;   // 1 cm while the lifts run
+const DAY_RAIN_IN = 0.04;    // 1 mm
 const DAY_SUNNY = 0.75;      // share of the lift hours with sun: a bluebird day, even if a model has a trace of snow
+const DAY_SUN = 0.55;        // sun for more than half the day
 const DAY_WIND_MPH = 34;     // 55 km/h gusts at mid-mountain, averaged over the lift hours: more up top, where lifts close
 const DAY_COLD_F = -4;       // -20 °C, the day's warmest "feels like"
+const DAY_HEAVY_F = 31;      // -0.5 °C or warmer while there's fresh snow: it gets heavy
+// Warm enough to soften the pistes: 5 °C from March, 8 °C in midwinter, when the low sun does little
+// (a clear, dry midwinter day stays a sunny day however mild the air is)
+const thawF = month => month >= 3 && month <= 10 ? 41 : 46;
 const DAY_ROUGH = 7;         // from this many days ahead the sky is a rough guess (drawn fainter)
 
 const DAY_TYPES = [
   { id: 'wind', name: 'Windy day', rule: () => `Gusts around ${U.windTxt(DAY_WIND_MPH)} ${U.windU} or more at mid-mountain: upper lifts may close`, is: d => d.gust >= DAY_WIND_MPH },
-  { id: 'rain', name: 'Rain day', rule: () => 'More rain than snow at mid-mountain while the lifts run', is: d => d.rain >= 0.04 && d.frac < 0.5 },
+  { id: 'rain', name: 'Rain day', rule: () => 'More rain than snow at mid-mountain while the lifts run', is: d => d.water >= DAY_RAIN_IN && d.frac < 0.5 },
   { id: 'storm', name: 'Storm day', rule: () => `${dayAmt(DAY_STORM_IN)}+ falling while the lifts run: stay near the trees`, is: d => d.falling >= DAY_STORM_IN },
-  { id: 'bluebird-pow', name: 'Bluebird pow', rule: () => `${dayAmt(DAY_FRESH_IN)}+ fresh since last lifts, then sunshine`, is: d => d.fresh >= DAY_FRESH_IN && d.sun >= 0.55 },
+  { id: 'heavy', name: 'Heavy pow', rule: () => `${dayAmt(DAY_FRESH_IN)}+ fresh but near ${U.tempTxt(32)}${U.tempU}: deep and sticky, best early`, is: d => d.fresh >= DAY_FRESH_IN && d.high >= DAY_HEAVY_F },
+  { id: 'bluebird-pow', name: 'Bluebird pow', rule: () => `${dayAmt(DAY_FRESH_IN)}+ fresh since last lifts, then sunshine`, is: d => d.fresh >= DAY_FRESH_IN && d.sun >= DAY_SUN },
   { id: 'powder', name: 'Powder day', rule: () => `${dayAmt(DAY_FRESH_IN)}+ fresh since last lifts, under more cloud`, is: d => d.fresh >= DAY_FRESH_IN },
   { id: 'cold', name: 'Deep freeze', rule: () => `Feels like ${U.tempTxt(DAY_COLD_F)}${U.tempU} or colder even at its warmest`, is: d => d.feels != null && d.feels <= DAY_COLD_F },
+  { id: 'leftover', name: 'Day-after pow', rule: () => `${dayAmt(DAY_LEFT_IN)}+ the day before and still cold: look for untracked corners`, is: d => d.before >= DAY_LEFT_IN && d.high < DAY_HEAVY_F && d.sun >= 0.35 },
+  { id: 'slush', name: 'Slushy', rule: () => 'Warm, with no freeze overnight: soft and heavy pistes', is: d => d.high >= thawF(d.month) && d.night > 32 && !(thawF(d.month) > 41 && d.sun >= DAY_SUN) },
+  { id: 'icy', name: 'Firm & icy', rule: () => 'Rain or a thaw the day before, then a hard freeze: sharp edges', is: d => d.thawed && d.night <= 27 && d.high <= 32 && d.fresh + d.falling < 1.2 },
+  { id: 'dusting', name: 'Fresh dusting', rule: () => `${dayAmt(DAY_DUST_IN)}+ fresh on the pistes and sun for most of the day`, is: d => d.fresh >= DAY_DUST_IN && d.sun >= DAY_SUN },
   { id: 'flurries', name: 'Snow showers', rule: () => 'Light snow on and off, a small top-up', is: d => d.falling >= DAY_FLURRY_IN && !(d.sun >= DAY_SUNNY) },
-  { id: 'spring', name: 'Spring laps', rule: () => 'March on: frozen overnight, sunny and soft by late morning', is: d => d.month >= 3 && d.month <= 6 && d.sun >= 0.55 && d.night <= 32 && d.high >= 37 },
-  { id: 'bluebird', name: 'Bluebird', rule: () => `Sun nearly all day, less than ${dayAmt(DAY_FRESH_IN)} fresh`, is: d => d.sun >= DAY_SUNNY },
+  { id: 'spring', name: 'Spring laps', rule: () => 'March on: frozen overnight, sunny and soft by late morning', is: d => d.month >= 3 && d.month <= 6 && d.sun >= DAY_SUN && d.night <= 32 && d.high >= 37 },
+  { id: 'bluebird', name: 'Bluebird', rule: () => 'Sun nearly all day', is: d => d.sun >= DAY_SUNNY },
   { id: 'mixed', name: 'Sun & clouds', rule: () => 'Sun for a good part of the day', is: d => d.sun >= 0.35 },
   { id: 'flat', name: 'Flat light', rule: () => 'Grey sky, hard to read the snow: bring a low-light lens', is: d => d.sun != null },
 ];
@@ -32,24 +45,39 @@ const dayAmt = inches => `${U.snowTxt(inches)}${U.metric ? ' cm' : ''}`;
 // The day's numbers. Open-Meteo's snow, rain and sunshine at an hour are for the hour before it, so
 // 10:00 to 16:00 cover the lifts, and 17:00 the day before to 9:00 what fell since they last ran.
 function dayFacts(b, date) {
-  const before = addDays(date, -1), hs = b.allHours || b.hours;
-  const lift = hs.filter(h => dateOf(h.t) === date && hourOf(h.t) > LIFTS_OPEN && hourOf(h.t) <= LIFTS_CLOSE);
-  const night = hs.filter(h => (dateOf(h.t) === before && hourOf(h.t) > LIFTS_CLOSE) || (dateOf(h.t) === date && hourOf(h.t) <= LIFTS_OPEN));
+  const prev = addDays(date, -1), prev2 = addDays(date, -2), all = b.allHours || b.hours;
+  const from = `${prev2}T${LIFTS_CLOSE}:00`, shut = `${prev}T${LIFTS_CLOSE}:00`, open = `${date}T0${LIFTS_OPEN}:00`, close = `${date}T${LIFTS_CLOSE}:00`;
+  const between = (lo, hi) => all.filter(h => h.t > lo && h.t <= hi);
+  const lift = between(open, close), night = between(shut, open), before = between(from, shut);
   const vals = (a, f) => a.map(f).filter(v => v != null);
   const sum = (a, f) => vals(a, f).reduce((s, v) => s + v, 0);
   const mean = (a, f) => { const v = vals(a, f); return v.length ? sum(a, f) / v.length : null; };
   const most = (a, f) => { const v = vals(a, f); return v.length ? Math.max(...v) : null; };
-  const temps = vals(night, h => h.tempF), water = sum(lift, h => h.water);
   // A forecast saved before sunshine was asked for has only cloud cover, which counts thin high cloud as grey
-  const sun = mean(lift, h => h.sun ?? (h.cc == null ? null : 1 - h.cc / 100));
-  if (!lift.length || (sun == null && !vals(lift, h => h.snow).length)) return null;
+  const sunOf = h => h.sun ?? (h.cc == null ? null : 1 - h.cc / 100);
+  // Half a day of hours isn't enough to name it (the end of the models' range)
+  if (vals(lift, h => h.snow).length < 4 && vals(lift, sunOf).length < 4) return null;
+  const temps = vals(night, h => h.tempF), water = sum(lift, h => h.water);
+  const month = +date.slice(5, 7), rainOf = h => (h.water || 0) * (1 - (h.frac ?? 1));
   return {
-    month: +date.slice(5, 7), sun, water,
-    fresh: sum(night, h => h.snow), falling: sum(lift, h => h.snow),
-    frac: water > 0 ? sum(lift, h => h.water * (h.frac ?? 1)) / water : 1, rain: water,
+    month, water, sun: mean(lift, sunOf),
+    am: mean(lift.slice(0, 3), sunOf), pm: mean(lift.slice(-3), sunOf),
+    fresh: sum(night, h => h.snow), falling: sum(lift, h => h.snow), before: sum(before, h => h.snow),
+    frac: water > 0 ? sum(lift, h => (h.water || 0) * (h.frac ?? 1)) / water : 1,
+    thawed: (most(before, h => h.tempF) ?? 0) >= thawF(month) || sum([...before, ...night], rainOf) >= DAY_RAIN_IN,
     gust: mean(lift, h => h.wg), high: most(lift, h => h.tempF), feels: most(lift, h => h.app),
     night: temps.length ? Math.min(...temps) : null,
   };
+}
+// What the name leaves out: when the sky changes, and wind or cold worth packing for
+function dayNotes(t) {
+  const f = t.facts, out = [];
+  if (f.am != null && f.pm != null && f.pm - f.am >= 0.4) out.push('Clears in the afternoon');
+  if (f.am != null && f.pm != null && f.am - f.pm >= 0.4) out.push('Best sun in the morning');
+  if (t.id !== 'wind' && f.gust >= 0.75 * DAY_WIND_MPH) out.push('Gusty');
+  if (t.id !== 'cold' && f.feels != null && f.feels <= 5) out.push(`Feels like ${U.tempTxt(f.feels)}° at best`);
+  if (!['rain', 'icy', 'slush'].includes(t.id) && f.thawed && f.night <= 27 && f.fresh < DAY_FRESH_IN) out.push('Firm early on');
+  return out;
 }
 function dayType(b, date) {
   const facts = dayFacts(b, date);
@@ -57,18 +85,25 @@ function dayType(b, date) {
   return type ? { ...type, facts, rough: date >= addDays(b.today, DAY_ROUGH) } : null;
 }
 
-const dayPic = (t, cls = '') => `<img class="dt-pic${cls}" src="img/days/${t.id}.svg" width="48" height="48" alt="" decoding="async">`;
+// Each picture is a wide scene with its subject in the middle: the strip shows the middle square, the
+// tapped day the whole of it
+const dayPic = t => `<img class="dt-pic" src="img/days/${t.id}.svg" width="44" height="44" alt="" decoding="async">`;
+const dayName = t => t.name.replace('&', '&amp;');
 // Under a day in the strip: the picture over its name
-const dayTile = t => t ? `<div class="dt${t.rough ? ' rough' : ''}">${dayPic(t)}<span>${t.name.replace('&', '&amp;')}</span></div>` : '<div class="dt"></div>';
+const dayTile = t => t ? `<div class="dt${t.rough ? ' rough' : ''}">${dayPic(t)}<span>${dayName(t)}</span></div>` : '<div class="dt"></div>';
 
-// The tapped day in full, for a resort's page: picture, name, and the numbers behind it
+// The tapped day in full, for a resort's page: its scene (snow or rain falling in it), why it got the
+// name, what else to know, and the numbers behind it
+const DAY_FX = { storm: 'snow heavy', flurries: 'snow', rain: 'rain' };
 function dayDetail(b, date) {
   const t = dayType(b, date);
-  if (!t) return '';
-  const f = t.facts, amt = v => v < 0.2 ? '0' : v < 0.5 ? '&lt;1' : U.snowTxt(v);
-  const unit = U.metric ? ' cm' : '';
+  if (!t) return '<p class="muted small dt-none">Not enough forecast to name this day yet.</p>';
+  const f = t.facts, notes = dayNotes(t);
+  const amt = v => (v > 0.02 && U.snow(v) < 0.5 ? '&lt;1' : String(Math.round(U.snow(v)))) + (U.metric ? ' cm' : '"');
   const n = (v, l) => `<div><b>${v}</b><span>${l}</span></div>`;
-  return `<div class="dt-day">${dayPic(t)}<div><p>${date === b.today ? 'Today' : `${dow(date)} ${dom(date)}`}${t.rough ? ' · rough guess this far out' : ''}</p><h3>${t.name.replace('&', '&amp;')}</h3><small>${t.rule()}</small></div></div>
-    <div class="dt-facts">${n(amt(f.fresh) + unit, 'Fresh by 9:00')}${n(amt(f.falling) + unit, '9:00–16:00')}${f.sun == null ? '' : n(`${Math.round(f.sun * 100)}%`, 'Sun')}${f.high == null ? '' : n(`${U.tempTxt(f.high)}°`, 'High')}${f.gust == null ? '' : n(U.windTxt(f.gust), `Gusts ${U.windU}`)}</div>`;
+  return `<div class="dt-hero"><img src="img/days/${t.id}.svg" width="320" height="128" alt="">${DAY_FX[t.id] ? `<i class="dt-fx ${DAY_FX[t.id]}"></i>` : ''}
+      <div><p>${date === b.today ? 'Today' : `${dow(date)} ${dom(date)}`}${t.rough ? ' · rough guess this far out' : ''}</p><h3>${dayName(t)}</h3></div></div>
+    <p class="dt-why">${t.rule()}</p>${notes.length ? `<p class="dt-notes">${notes.map(x => `<span>${x}</span>`).join('')}</p>` : ''}
+    <div class="dt-facts">${n(amt(f.fresh), 'Fresh by 9:00')}${n(amt(f.falling), '9:00–16:00')}${f.sun == null ? '' : n(`${Math.round(f.sun * 100)}%`, 'Sun')}${f.high == null ? '' : n(`${U.tempTxt(f.high)}°`, 'High')}${f.gust == null ? '' : n(U.windTxt(f.gust), `Gusts ${U.windU}`)}</div>`;
 }
-const dayTypeKey = () => `<details class="dt-key"><summary>All day types</summary><ul>${DAY_TYPES.map(t => `<li>${dayPic(t)}<div><b>${t.name.replace('&', '&amp;')}</b><small>${t.rule()}</small></div></li>`).join('')}</ul></details>`;
+const dayTypeKey = () => `<details class="dt-key"><summary>All day types</summary><ul>${DAY_TYPES.map(t => `<li>${dayPic(t)}<div><b>${dayName(t)}</b><small>${t.rule()}</small></div></li>`).join('')}</ul></details>`;

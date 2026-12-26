@@ -12,8 +12,8 @@ const WAIST = [60, 140];     // widths accepted for a ski, mm
 const DEEP_IN = 10;          // 25 cm to ski in: past what a 99 mm all-mountain ski floats well in
 const FRESH_IN = 4;          // 10 cm
 const TOPUP_IN = 1.2;        // 3 cm: enough to soften a hard piste
-const THAW_F = 35.5;         // 2 °C: the snow got wet
-const REFREEZE_F = 30;       // -1 °C: and froze hard again
+// Warm enough to turn the pistes to slush, or to corn on a sunny spring day
+const skiWarm = f => ['slush', 'spring'].some(id => DAY_TYPES.find(t => t.id === id).is(f));
 
 // In order; the first whose `is` is true wins, and the last always is
 const SKI_NEEDS = [
@@ -22,11 +22,11 @@ const SKI_NEEDS = [
   { id: 'fresh', kind: 'Freeride ski', ideal: [96, 108], ok: [92, 120], egs: 'Nordica Enforcer 100 or Santa Ana 98',
     ask: 'mid-wide, for soft and cut-up snow', why: f => `${skiAmt(f.skied)} of new snow: wide enough to float, still easy on the piste`, is: f => f.skied >= FRESH_IN && f.frac >= 0.5 },
   { id: 'wet', kind: 'All-mountain ski', ideal: [88, 100], ok: [80, 112], egs: 'Völkl Kendo 88, Blizzard Black Pearl 88',
-    ask: 'mid-width, for wet snow', why: () => 'Rain or wet snow: some width helps in the slush', is: f => f.rain >= 0.04 && f.frac < 0.5 },
+    ask: 'mid-width, for wet snow', why: () => 'Rain or wet snow: some width helps in the slush', is: f => f.water >= DAY_RAIN_IN && f.frac < 0.5 },
   { id: 'icy', kind: 'Carving ski', ideal: [68, 80], ok: [WAIST[0], 90], egs: 'Faction Dancer 79',
-    ask: 'narrow, with freshly sharpened edges', why: () => 'Thawed, then froze again: hard, icy pistes need a narrow ski that holds an edge', is: f => f.thawed && f.skied < TOPUP_IN && f.high != null && f.high <= REFREEZE_F },
+    ask: 'narrow, with freshly sharpened edges', why: () => 'Thawed, then froze again: hard, icy pistes need a narrow ski that holds an edge', is: f => DAY_TYPES.find(t => t.id === 'icy').is(f) },
   { id: 'soft', kind: 'All-mountain ski', ideal: [88, 100], ok: [80, 112], egs: 'Völkl Kendo 88, Blizzard Black Pearl 88',
-    ask: 'mid-width, for soft snow', why: f => f.high >= 37 ? 'Warm, softening snow: some width helps in the slush' : 'A little new snow on the pistes: an all-round ski is right', is: f => f.skied >= TOPUP_IN || f.recent >= FRESH_IN || f.high >= 37 },
+    ask: 'mid-width, for soft snow', why: f => skiWarm(f) ? 'Warm, softening snow: some width helps in the slush' : 'Some new snow on the pistes: an all-round ski is right', is: f => f.skied >= TOPUP_IN || f.before >= FRESH_IN || skiWarm(f) },
   { id: 'piste', kind: 'Piste ski', ideal: [72, 88], ok: [WAIST[0], 104], egs: 'Faction Dancer 79, Stöckli Stormrider 88',
     ask: 'narrower, for carving', why: f => f.high == null ? 'Mostly groomed runs' : 'Little new snow, so mostly groomed runs', is: () => true },
 ];
@@ -48,16 +48,7 @@ function setSkis(list) {
 }
 
 // ---------- the pick ----------
-// What the ski needs to know beyond the day itself: snow left from the day before, and whether the
-// snow got wet since the morning before (open lifts the day before to this morning)
-function skiFacts(b, date) {
-  const f = dayFacts(b, date);
-  if (!f) return null;
-  const before = addDays(date, -1), prev = dayFacts(b, before);
-  const since = (b.allHours || b.hours).filter(h => (dateOf(h.t) === before && hourOf(h.t) > 9) || (dateOf(h.t) === date && hourOf(h.t) <= 9));
-  const thawed = since.some(h => h.tempF >= THAW_F || (h.water >= 0.01 && (h.frac ?? 1) < 0.5));
-  return { ...f, skied: f.fresh + f.falling, recent: prev ? prev.fresh + prev.falling : 0, thawed };
-}
+const skiFacts = (b, date) => { const f = dayFacts(b, date); return f && { ...f, skied: f.fresh + f.falling }; };
 function skiPick(b, date) {
   const f = skiFacts(b, date);
   if (!f) return null;
@@ -67,11 +58,11 @@ function skiPick(b, date) {
   return { need, own, why: need.why(f), rough: date >= addDays(b.today, DAY_ROUGH) };
 }
 
-// A pair of skis, drawn as wide as the ski is (70 mm slim, 115 mm fat)
+// A pair of skis, drawn as wide as the ski is (70 mm slim, 115 mm fat): pointed tips, narrower waist
 function skiIcon(waist) {
-  const w = 3 + 3.6 * (Math.min(118, Math.max(68, waist)) - 68) / 50;
-  const one = x => `<path d="M${x - w / 2} 21.5V6.5C${x - w / 2} 4 ${x - w / 4} 2.2 ${x} 2.2S${x + w / 2} 4 ${x + w / 2} 6.5v15z"/><path class="sk-bind" d="M${x - w / 2} 12.2h${w}v3.4h${-w}z"/>`;
-  return `<svg viewBox="0 0 24 24" aria-hidden="true">${one(7.2)}${one(16.8)}</svg>`;
+  const w = 1.1 + 1.3 * (Math.min(118, Math.max(68, waist)) - 68) / 50, e = w + 0.6;   // half widths: waist, ends
+  const ski = `<path d="M0 -11C${e * 0.7} -9.6 ${e} -8 ${e} -6.4C${e} -3 ${w} -2 ${w} 1S${e} 6 ${e} 10.4H${-e}C${-e} 6 ${-w} 4 ${-w} 1S${-e} -3 ${-e} -6.4C${-e} -8 ${-e * 0.7} -9.6 0 -11z"/><path class="sk-bind" d="M${-w} -1.6h${2 * w}v1.5h${-2 * w}zM${-w} 2.6h${2 * w}v1.5h${-2 * w}z"/>`;
+  return `<svg viewBox="0 0 24 24" aria-hidden="true"><g transform="translate(7.4 12.2) rotate(-7)">${ski}</g><g transform="translate(16.6 12.2) rotate(7)">${ski}</g></svg>`;
 }
 const pickWaist = p => p.own ? p.own.waist : Math.round((p.need.ideal[0] + p.need.ideal[1]) / 2);
 const skiLabel = p => p.own ? p.own.name : `Rent: ${p.need.kind.toLowerCase()}`;

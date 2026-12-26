@@ -17,8 +17,10 @@ const SHELL = [
   'risk.js', 'avalanche.js', 'forecast.html', 'forecast.css', 'forecast.js', 'forecast-data.js', 'snow.js', 'units.js',
   'snowbars.js', 'daytypes.js', 'skis.js', 'theme.js', 'resorts.html', 'resorts.css', 'resorts.js', 'data/resorts.json',
   'resorts', 'forecast', 'backcountry',   // the short addresses the links use
-  'img/days/wind.svg', 'img/days/rain.svg', 'img/days/storm.svg', 'img/days/bluebird-pow.svg', 'img/days/powder.svg', 'img/days/cold.svg',
-  'img/days/flurries.svg', 'img/days/spring.svg', 'img/days/bluebird.svg', 'img/days/mixed.svg', 'img/days/flat.svg',
+  'img/days/bluebird.svg', 'img/days/bluebird-pow.svg', 'img/days/cold.svg', 'img/days/dusting.svg', 'img/days/flat.svg',
+  'img/days/flurries.svg', 'img/days/heavy.svg', 'img/days/icy.svg', 'img/days/leftover.svg', 'img/days/mixed.svg',
+  'img/days/powder.svg', 'img/days/rain.svg', 'img/days/slush.svg', 'img/days/spring.svg', 'img/days/storm.svg',
+  'img/days/wind.svg',
   'badge.svg', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png',
   'data/eaws_alps.geojson', 'data/uac_routes.json', 'data/tours.geojson', 'data/nhd_streams.geojson',
   'lib/maplibre-gl-5.24.0.js', 'lib/maplibre-gl-5.24.0.css',
