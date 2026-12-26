@@ -28,9 +28,14 @@ const CASES = [
   ['storm', { lift: { snow: 0.4, water: 0.04, frac: 1, sun: 0 } }], ['flurries', { lift: { snow: 0.1, water: 0.01, frac: 1, sun: 0.3 } }],
   ['bluebird-pow', { night: { snow: 0.3 } }], ['powder', { night: { snow: 0.3 }, lift: { sun: 0.2 } }],
   ['heavy', { night: { snow: 0.3 }, lift: { tempF: 33 } }],
-  ['leftover', { before: { snow: 0.3 } }], ['bluebird', { before: { snow: 0.3 }, lift: { tempF: 34 } }],
-  ['dusting', { night: { snow: 0.15 } }],
-  ['icy', { before: { water: 0.02, frac: 0 } }],
+  ['leftover', { before: { snow: 0.3 } }], ['choppy', { before: { snow: 0.3 }, lift: { tempF: 34 } }],
+  ['dusting', { night: { snow: 0.1 } }],
+  // sun isn't enough for "Bluebird": not over chop, wind or a refrozen thaw, nor pow under half a sky
+  ['choppy', { night: { snow: 0.2 } }], ['choppy', { night: { snow: 0.1 }, lift: { tempF: 33 } }],
+  ['choppy', { night: { snow: 0.1 }, lift: { snow: 0.15, water: 0.02, frac: 1 } }], ['sunny', { lift: { wg: 28 } }],
+  ['sunny', { before: { tempF: 47 }, lift: { tempF: 38 } }], ['powder', { night: { snow: 0.3 }, lift: { sun: 0.6 } }],
+  ['powder', { night: { snow: 0.3 }, lift: { wg: 28 } }],
+  ['icy', { before: { water: 0.02, frac: 0 } }], ['icy', { before: { tempF: 47 } }],
   ['slush', { night: { tempF: 35 }, lift: { tempF: 48, sun: 0.4 } }], ['slush', { night: { tempF: 35 }, lift: { tempF: 48 } }, '2027-04-05'],
   ['spring', { lift: { tempF: 41 } }, '2027-04-05'], ['bluebird', {}, '2027-03-28'], ['bluebird', {}, '2027-01-01'],
 ];
@@ -47,6 +52,10 @@ for (const b of [{ allHours: [], today: D }, { ...full, allHours: full.allHours.
 const bare = make(); for (const h of bare.allHours) h.wg = h.app = h.tempF = null;
 assert(!/null|NaN|undefined/.test(T.dayDetail(bare, D)));
 
+const pistes = o => /likely ([^.]*)\./.exec(T.dayDetail(make(o), D))[1];
+assert.strictEqual(pistes({}), 'groomed, bumpier late in the day');
+assert.strictEqual(pistes({ night: { snow: 0.3 } }), 'deep at first, choppy and bumpy by midday');
+assert.strictEqual(pistes({ before: { water: 0.02, frac: 0 } }), 'hard and icy');
 const notes = o => T.dayNotes(T.dayType(make(o), D)).join('|');
 assert.strictEqual(notes({ am: { sun: 0 } }), 'Clears in the afternoon');
 assert.strictEqual(notes({ pm: { sun: 0 } }), 'Best sun in the morning');
