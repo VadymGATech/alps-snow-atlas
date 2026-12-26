@@ -246,6 +246,32 @@ button.active { background: #ffcf4a; color: #1d1600; border-color: #ffcf4a; }
 .tl-col.past .tl-day { color: var(--muted); }
 .tl-col.now::before { content: ""; position: absolute; left: -3px; top: 6px; bottom: 6px; border-left: 2px solid color-mix(in srgb, var(--accent) 70%, transparent); }
 
+/* what kind of ski day it looks like (daytypes.js): a small picture over its name, fainter where it's
+   a rough guess; on a resort's page the tapped day is marked and spelled out below the strip */
+.dt { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 100%; margin-top: 7px; }
+.dt-pic { display: block; width: 44px; height: 44px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35), 0 0 0 1px var(--glass-line); }
+.dt span { font-size: 10.5px; font-weight: 700; line-height: 1.15; text-align: center; color: var(--text); }
+.dt.rough .dt-pic { opacity: 0.6; }
+.dt.rough span { color: var(--muted); }
+.tl-col[data-day] { cursor: pointer; }
+.tl-col[data-day]:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.tl-col[aria-pressed="true"] { background: var(--accent-soft); }
+.dt-day { display: flex; align-items: center; gap: var(--sp-3); margin-top: var(--sp-3); padding-top: var(--sp-3); border-top: 1px solid var(--line); }
+.dt-day .dt-pic { flex: none; width: 72px; height: 72px; border-radius: 18px; }
+.dt-day p { margin: 0; font-size: var(--fs-sm); color: var(--muted); }
+.dt-day h3 { margin: 1px 0 2px; font-size: var(--fs-xl); font-weight: 800; line-height: 1.15; }
+.dt-day small { display: block; font-size: var(--fs-sm); line-height: 1.35; color: var(--muted); }
+.dt-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(58px, 1fr)); gap: var(--sp-2) var(--sp-1); margin: var(--sp-3) 0; }
+.dt-facts b { display: block; font-size: var(--fs-lg); font-weight: 750; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.dt-facts span { display: block; font-size: var(--fs-xs); line-height: 1.25; color: var(--muted); }
+.dt-key { margin-top: var(--sp-3); }
+.dt-key summary { min-height: var(--tap); display: flex; align-items: center; font-size: var(--fs-sm); color: var(--accent); }
+.dt-key ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: var(--sp-3); margin: 0; padding: 0; list-style: none; }
+.dt-key li { display: flex; align-items: center; gap: var(--sp-3); }
+.dt-key .dt-pic { flex: none; }
+.dt-key b { display: block; font-size: var(--fs-md); }
+.dt-key small { display: block; font-size: var(--fs-xs); line-height: 1.35; color: var(--muted); }
+
 :root[data-theme="glare"] .nx { --sc: #0b5fc4; }
 :root[data-theme="glare"] .tl-tot { color: var(--text); text-shadow: none; }
 :root[data-theme="glare"] .tl-tot.c-pow { color: #c25e00; }

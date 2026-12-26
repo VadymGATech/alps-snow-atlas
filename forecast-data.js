@@ -97,7 +97,7 @@ function flowSector(deg) {
 const directionAt = (calib, model, sector) => (sector && calib?.direction_multipliers?.[model]?.[sector]) || 1;
 const HOURLY_VARS = ['precipitation', 'temperature_2m', 'temperature_700hPa', 'apparent_temperature', 'relative_humidity_2m',
   'wind_speed_10m', 'wind_direction_10m', 'wind_gusts_10m', 'cloud_cover', 'freezing_level_height',
-  'wind_direction_700hPa', 'wind_speed_700hPa', 'snowfall_height'];
+  'wind_direction_700hPa', 'wind_speed_700hPa', 'snowfall_height', 'sunshine_duration'];
 
 
 // ---------- time ----------
@@ -352,6 +352,7 @@ function build({ data, errors }) {
         wd: g('wind_direction_10m'), wg: g('wind_gusts_10m'), cc: g('cloud_cover'),
         fz: g('freezing_level_height') == null ? null : g('freezing_level_height') * M2FT,
         sfh: g('snowfall_height') == null ? null : g('snowfall_height') * M2FT,
+        sun: g('sunshine_duration') == null ? null : g('sunshine_duration') / 3600,   // share of the hour
       };
       x.tempF = x.tempRaw == null ? null : x.tempRaw + bias;
       if (x.app != null) x.app += bias;
@@ -418,6 +419,7 @@ function build({ data, errors }) {
       wd: SNOW.blendDirection(pick(x => x.wd), weights),
       wg: wgRaw == null ? null : wgRaw * (windFactor?.gust ?? 1),
       cc: SNOW.blend(pick(x => x.cc), weights),
+      sun: SNOW.blend(pick(x => x.sun), weights),
       fz: SNOW.blend(pick(x => x.fz), weights),
       snowLevel: snowLevel[t] ?? SNOW.blend(pick(x => x.sfh), weights),
       nwsSnow: obs ? obs.snow : nwsSnow[t] ?? null,

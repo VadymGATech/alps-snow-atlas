@@ -18,6 +18,8 @@ Then open http://localhost:8080 (the short page addresses like `/resorts` need t
   Bernardo, AlpsPass, Compagnie du Mont Blanc, Montgenèvre and all of the Portes du Soleil), grouped by pass with the
   pass days on each card. Each has a forecast point halfway between base and top, its time zone and its EAWS region. Add one by copying an entry, then run
   `python3 tools/resort_relief.py` for its card picture.
+- **Ski day types** (`daytypes.js`, pictures in `img/days`): each day's name and mini picture (Bluebird pow, Storm day, Flat light…),
+  from the snow, sun, wind and temperature forecast for 9:00–16:00 at mid-mountain.
 - **Forecast models** (`forecast-data.js`): MeteoSwiss ICON-CH1/CH2, Météo-France AROME/ARPEGE, DWD ICON-D2/EU/global,
   ECMWF IFS HRES and GFS, blended; ECMWF and GFS ensembles for days 5–15 and the ranges. No NWS, SNOTEL or measured
   per-resort corrections yet, so snow is model water × the rain/snow split and the Kuchera ratio (`snow.js`).

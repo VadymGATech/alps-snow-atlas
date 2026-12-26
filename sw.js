@@ -8,15 +8,17 @@
 // tiles (/tiles/) go in a third, kept across deploys too (in the shell cache a deploy wiped them):
 // bump TERRAIN when tools/terrain_wasatch.py rebuilds them, so phones drop the old ones.
 // On GitHub Pages nothing stamps a version in: bump this number with every change so phones update
-const CACHE = 'alps-shell-v13';
+const CACHE = 'alps-shell-v15';
 const TILES = 'alps-tiles-v1';
 const TERRAIN = 'alps-terrain-v1';
 const TILE_MAX = 12000;          // entries kept; the oldest go first past this
 const SHELL = [
   './', 'index.html', 'home.css', 'backcountry.html', 'backcountry.css', 'app.css', 'app.js', 'dem.js', 'tile-worker.js',
   'risk.js', 'avalanche.js', 'forecast.html', 'forecast.css', 'forecast.js', 'forecast-data.js', 'snow.js', 'units.js',
-  'snowbars.js', 'theme.js', 'resorts.html', 'resorts.css', 'resorts.js', 'data/resorts.json',
+  'snowbars.js', 'daytypes.js', 'theme.js', 'resorts.html', 'resorts.css', 'resorts.js', 'data/resorts.json',
   'resorts', 'forecast', 'backcountry',   // the short addresses the links use
+  'img/days/wind.svg', 'img/days/rain.svg', 'img/days/storm.svg', 'img/days/bluebird-pow.svg', 'img/days/powder.svg', 'img/days/cold.svg',
+  'img/days/flurries.svg', 'img/days/spring.svg', 'img/days/bluebird.svg', 'img/days/mixed.svg', 'img/days/flat.svg',
   'badge.svg', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png',
   'data/eaws_alps.geojson', 'data/uac_routes.json', 'data/tours.geojson', 'data/nhd_streams.geojson',
   'lib/maplibre-gl-5.24.0.js', 'lib/maplibre-gl-5.24.0.css',
