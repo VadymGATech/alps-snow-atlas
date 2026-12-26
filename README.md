@@ -20,9 +20,8 @@ Then open http://localhost:8080 (the short page addresses like `/resorts` need t
   `python3 tools/resort_relief.py` for its card picture.
 - **Ski day types** (`daytypes.js`, icons there too, wide pictures in `img/days`, tests in `tools/test_daytypes.js`): each day's name and mini picture (Bluebird pow, Storm day, Flat light…),
   from the snow, sun, wind and temperature forecast for 9:00–16:00 at mid-mountain.
-- **Which ski** (`skis.js`, tests in `tools/test_skis.js`): tap a day on a resort's page for the ski to take, how it would ski
-  that day and the ideal one. It never says to rent a wider ski than you own. It starts with a Pandora 99, whose widths,
-  rocker, camber, sidecut and flex are compared with the day, with what skiers say about it; add or remove skis under My skis.
+- **Which ski** (`skis.js`, tests in `tools/test_skis.js`): tap a day on a resort's page for a yes, OK or no on your ski and
+  the ideal ski for that day. It starts with a Pandora 99; add or remove skis under My skis.
 - **Forecast models** (`forecast-data.js`): MeteoSwiss ICON-CH1/CH2, Météo-France AROME/ARPEGE, DWD ICON-D2/EU/global,
   ECMWF IFS HRES, ECMWF's AI model AIFS, ItaliaMeteo ICON-2I and GFS, averaged; ECMWF and GFS ensembles for days 5–15 and the ranges. Snow is model water ×
   a snow-to-water ratio measured in the Alps, by temperature (`tools/snow_ratio.py`: MeteoSwiss stations since 2010, levelled by
