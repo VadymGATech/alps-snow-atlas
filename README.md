@@ -20,6 +20,8 @@ Then open http://localhost:8080 (the short page addresses like `/resorts` need t
   `python3 tools/resort_relief.py` for its card picture.
 - **Ski day types** (`daytypes.js`, pictures in `img/days`): each day's name and mini picture (Bluebird pow, Storm day, Flat light…),
   from the snow, sun, wind and temperature forecast for 9:00–16:00 at mid-mountain.
+- **Which ski** (`skis.js`): a pair of skis under each day, blue with the name of the ski to take or orange for Rent, and
+  what to ask a rental shop for. It starts with a Pandora 99; add or remove skis under My skis on a resort's page.
 - **Forecast models** (`forecast-data.js`): MeteoSwiss ICON-CH1/CH2, Météo-France AROME/ARPEGE, DWD ICON-D2/EU/global,
   ECMWF IFS HRES, ECMWF's AI model AIFS, ItaliaMeteo ICON-2I and GFS, averaged; ECMWF and GFS ensembles for days 5–15 and the ranges. Snow is model water ×
   a snow-to-water ratio measured in the Alps, by temperature (`tools/snow_ratio.py`: Alta's measured curve, set to the

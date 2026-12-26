@@ -17,13 +17,22 @@ const chanceBg = c => c == null || c < 5 ? '' : `background: color-mix(in oklab,
 
 // ---------- renderers ----------
 // Next 15 days (snowbars.js), and the kind of ski day the tapped one looks like (daytypes.js)
-let typeDay = null;
-function renderSummary(b, res) {
+let typeDay = null, lastSummary = null;
+function renderSummary(b, res, at) {
+  lastSummary = [b, res];
   if (!b.days.some(d => d.date === typeDay)) typeDay = b.today;
   $('summary').innerHTML = next15(b, pastDays(res, b), { pick: typeDay });
   $('day-type').innerHTML = dayDetail(b, typeDay);
+  $('ski-pick').innerHTML = skiDetail(b, typeDay, R);
   $('legend').innerHTML = snowKey() + snowLegend() + dayTypeKey();
   fitStrips();
+  if (at != null) $('summary').querySelector('.st-scroll').scrollLeft = at;
+}
+// My skis changed: draw the picks again, with the strip where it was swiped to
+function redrawSkis() {
+  if (!lastSummary) return;
+  const at = $('summary').querySelector('.st-scroll')?.scrollLeft;
+  renderSummary(...lastSummary, at);
 }
 
 // Day & night as a table you swipe sideways, one column per 12 hours under its date, with the row
@@ -684,6 +693,7 @@ function pickDay(ev) {
   typeDay = col.dataset.day;
   document.querySelectorAll('#summary .tl-col[data-day]').forEach(c => c.setAttribute('aria-pressed', String(c === col)));
   $('day-type').innerHTML = dayDetail(window.resortForecast, typeDay);
+  $('ski-pick').innerHTML = skiDetail(window.resortForecast, typeDay, R);
 }
 $('summary').addEventListener('click', pickDay);
 $('summary').addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); pickDay(ev); } });
@@ -700,4 +710,5 @@ $('jump').addEventListener('click', ev => {
   const d = ev.target.closest('[data-day]')?.dataset.day; if (!d || !window.resortForecast) return;
   hourlyDay = d; renderHourly(window.resortForecast);
 });
+mountSkis($('my-skis'), redrawSkis);
 load(false);
