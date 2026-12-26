@@ -8,7 +8,7 @@
 // tiles (/tiles/) go in a third, kept across deploys too (in the shell cache a deploy wiped them):
 // bump TERRAIN when tools/terrain_wasatch.py rebuilds them, so phones drop the old ones.
 // On GitHub Pages nothing stamps a version in: bump this number with every change so phones update
-const CACHE = 'alps-shell-v20';
+const CACHE = 'alps-shell-v21';
 // Big files that hardly ever change, kept across deploys. Bump STATIC when one of them changes.
 const STATIC = 'alps-static-v1';
 const TILES = 'alps-tiles-v1';

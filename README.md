@@ -26,8 +26,8 @@ Then open http://localhost:8080 (the short page addresses like `/resorts` need t
 - **Forecast models** (`forecast-data.js`): MeteoSwiss ICON-CH1/CH2, Météo-France AROME/ARPEGE, DWD ICON-D2/EU/global,
   ECMWF IFS HRES, ECMWF's AI model AIFS, ItaliaMeteo ICON-2I and GFS, averaged; ECMWF and GFS ensembles for days 5–15 and the ranges. Snow is model water ×
   a snow-to-water ratio measured in the Alps, by temperature (`tools/snow_ratio.py`: MeteoSwiss stations since 2010, levelled by
-  replaying the models' forecasts for the whole 2025-26 winter against the new snow measured at 20 stations), with small
-  per-resort corrections from SLF stations (`tools/calibrate_alps.py`).
+  replaying the models' forecasts for the whole 2025-26 winter against the new snow measured at 20 stations), with each
+  resort's own correction from the snow stations around it (`tools/local_snow.py`).
   The snow level is the models' own snowfall height.
 - **Saved forecasts** (`forecast-data.js`): each resort's last forecast is kept packed (about 73 KB), so all 24 fit on the phone.
   Ensembles are reused for 3 hours, as they are most of what a forecast costs at Open-Meteo.
@@ -72,10 +72,14 @@ This is a planning aid, not an avalanche forecast. Check the Utah Avalanche Cent
 
 ## Station corrections
 
-`tools/calibrate_alps.py` compares each model's forecasts from 1–7 days before with what nearby Swiss
-SLF stations measured (study-plot new snow, IMIS air temperature) and writes
-`data/<resort>_calibration.json`: snowfall factors and model weights per lead day, and a temperature
-bias capped at ±2 °F. The SLF API only serves the last 7 days, so each run adds them to
-`data/calibration/history.json`; run it regularly (daily is best) so the corrections rest on more
-snow days. Resorts with no SLF station within 30 km and 700 m of height (La Rosière, La Thuile,
-Les Houches, Montgenèvre) use the models as they are. Station data: SLF, CC BY 4.0.
+`tools/calibrate_alps.py` writes `data/<resort>_calibration.json`:
+
+- **Snowfall** (`tools/local_snow.py`): one factor per resort, estimated from all the snow stations around it
+  (MeteoSwiss manual stations over winter 2025-26 and this winter, SLF study plots since December 2026).
+  Stations count by distance, height and how much snow they have seen; the reach and strength are fitted
+  to the data. Where no station is near (La Rosière, La Thuile, Les Houches, Montgenèvre) it comes out at about 1.
+  `python3 tools/local_snow.py` tests it on stations and dates it wasn't given.
+- **Temperature**: the bias against the nearest SLF automatic station, capped at ±2 °F, used in dry hours.
+
+The SLF API only serves the last 7 days, so each run saves them in `data/calibration/`; run it after
+storms so the corrections rest on more snow. Station data: SLF and MeteoSwiss, CC BY 4.0.

@@ -144,8 +144,14 @@ def gauge_curve():
     return np.minimum.accumulate(curve), len(days), man
 
 
-def replay(man):
-    """Step 2's data: per station-day and lead, the models' mean water (mm / 10) at each knot, and the snow measured"""
+def water_at_knots(p, t):
+    """Each hour's water (mm / 10) shared between the two knots around its temperature"""
+    tt = np.clip(t, KNOTS[0], KNOTS[-1])
+    return np.stack([np.where(np.isnan(tt), np.nan, np.interp(tt, KNOTS, e)) for e in np.eye(len(KNOTS))], -1) * p[..., None] / 10
+
+
+def replay(man, stations=REPLAY_AT):
+    """Step 2's data: per station-day and lead, the models' mean water (mm / 10) at each knot, the snow measured, and (station, date)"""
     names = [f'{v}_previous_day{L}' for L in LEADS for v in ('precipitation', 'temperature_2m')]
 
     def fetch(a):
@@ -155,9 +161,9 @@ def replay(man):
         return download(PREV + '?' + urllib.parse.urlencode(q, safe=','), f'{s}_{REPLAY[0][:4]}_{m}.json')
 
     with ThreadPoolExecutor(3) as ex:   # Open-Meteo refuses more at once
-        files = list(ex.map(fetch, [(s, m) for s in REPLAY_AT for m in MODELS]))
-    water, snow = [], []
-    for n, s in enumerate(REPLAY_AT):
+        files = list(ex.map(fetch, [(s, m) for s in stations for m in MODELS]))
+    water, snow, keys = [], [], []
+    for n, s in enumerate(stations):
         mine = files[n * len(MODELS):(n + 1) * len(MODELS)]
         if not all(mine):
             print('skipped, forecasts missing:', s, file=sys.stderr)
@@ -168,9 +174,7 @@ def replay(man):
         for L in LEADS:
             get = lambda v: np.array([[np.nan if x is None else x for x in r[f'{v}_previous_day{L}']] for r in runs], float)
             p, t = get('precipitation'), get('temperature_2m')
-            # each hour's water shared between the two knots around its temperature
-            tt = np.clip(t, KNOTS[0], KNOTS[-1])
-            parts = np.stack([np.where(np.isnan(tt), np.nan, np.interp(tt, KNOTS, e)) for e in np.eye(len(KNOTS))], -1) * p[..., None] / 10
+            parts = water_at_knots(p, t)
             for d, (cm, _) in obs.items():
                 i = at.get(f'{d}T07:00')
                 if cm is None or i is None or i + 24 > len(at):
@@ -178,15 +182,15 @@ def replay(man):
                 day = parts[:, i:i + 24].sum(1)
                 day = day[~np.isnan(day).any(1)]
                 if len(day):
-                    water.append(day.mean(0)); snow.append(cm)
+                    water.append(day.mean(0)); snow.append(cm); keys.append((s, d))
     print(f'{len(snow)} forecasts replayed')
-    return np.array(water), np.array(snow)
+    return np.array(water), np.array(snow), keys
 
 
 def main():
     os.makedirs(CACHE, exist_ok=True)
     shape, days, man = gauge_curve()
-    water, snow = replay(man)
+    water, snow, _ = replay(man)
     prior = shape * snow.sum() / (water @ shape).sum()
     falling = np.triu(np.ones((len(KNOTS),) * 2))   # a sum of steps that are 0 or more never rises
     pull = math.sqrt(PULL * (water ** 2).sum() / len(KNOTS)) * np.eye(len(KNOTS))

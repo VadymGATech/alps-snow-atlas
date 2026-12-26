@@ -208,8 +208,10 @@ function renderModels(b) {
   const c = b.calib, note = $('calib-note');
   note.hidden = !c;
   if (c) {
-    const parts = [c.snow_station && `snow from ${c.snow_station}, ${c.snow_days} snow day${c.snow_days === 1 ? '' : 's'} so far`, c.temp_station && `temperature from ${c.temp_station}`].filter(Boolean);
-    note.textContent = `Corrected against SLF stations (${parts.join('; ')}), updated ${c.updated}. Corrections stay small until more snow days are measured.`;
+    const near = c.snow_stations || [], pct = Math.round((c.snow_factor - 1) * 100);
+    const snow = !near.length ? 'No snow station is close enough to correct the snowfall here by more than a touch.'
+      : `Snowfall ${pct ? `${pct > 0 ? 'raised' : 'lowered'} ${Math.abs(pct)}%` : 'left as it is'} for this spot, from ${c.snow_days} snow days measured around it (${near.slice(0, 3).join(', ')}${near.length > 3 ? ` and ${near.length - 3} more` : ''}).`;
+    note.textContent = `${snow}${c.temp_station ? ` Temperature corrected from ${c.temp_station}.` : ''} Updated ${c.updated}.`;
   }
   const rows = MODELS.map(m => {
     const vals = b.days.map(d => d.byModel[m.id]);
