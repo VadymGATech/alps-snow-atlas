@@ -42,7 +42,7 @@
     }
    ],
    "calibration": {
-    "updated": "2026-12-19",
+    "updated": "2026-12-26",
     "snow_station": "Ruinettes (4RU0, 2200 m, 1 km)",
     "snow_days": 2,
     "temp_station": "Lac des Vaux (ATT2, 2550 m, 2 km)"
@@ -148,7 +148,7 @@
     }
    ],
    "calibration": {
-    "updated": "2026-12-19",
+    "updated": "2026-12-26",
     "snow_station": "Kühboden (4KU0, 2210 m, 7 km)",
     "snow_days": 2,
     "temp_station": "Belalp (BEL2, 2554 m, 3 km)"
@@ -186,7 +186,7 @@
     }
    ],
    "calibration": {
-    "updated": "2026-12-19",
+    "updated": "2026-12-26",
     "snow_station": "Adelboden (1AD0, 1325 m, 3 km)",
     "snow_days": 1,
     "temp_station": "Färmel (FAE2, 1971 m, 3 km)"
@@ -224,7 +224,7 @@
     }
    ],
    "calibration": {
-    "updated": "2026-12-19",
+    "updated": "2026-12-26",
     "snow_station": "Trübsee (2TR0, 1780 m, 2 km)",
     "snow_days": 1,
     "temp_station": "Titlisboden (TIT2, 2149 m, 1 km)"
@@ -262,7 +262,7 @@
     }
    ],
    "calibration": {
-    "updated": "2026-12-19",
+    "updated": "2026-12-26",
     "snow_station": "Wengen (1WE0, 1280 m, 5 km)",
     "snow_days": 1,
     "temp_station": "Russisprung (LHO2, 2150 m, 4 km)"
@@ -300,7 +300,7 @@
     }
    ],
    "calibration": {
-    "updated": "2026-12-19",
+    "updated": "2026-12-26",
     "snow_station": "La Creusaz (4CR0, 1720 m, 17 km)",
     "snow_days": 2,
     "temp_station": "L'Ecreuleuse (FNH2, 2252 m, 15 km)"
@@ -338,7 +338,7 @@
     }
    ],
    "calibration": {
-    "updated": "2026-12-19",
+    "updated": "2026-12-26",
     "snow_station": "La Creusaz (4CR0, 1720 m, 24 km)",
     "snow_days": 2,
     "temp_station": "L'Ecreuleuse (FNH2, 2252 m, 21 km)"
@@ -376,7 +376,7 @@
     }
    ],
    "calibration": {
-    "updated": "2026-12-19",
+    "updated": "2026-12-26",
     "snow_station": "La Creusaz (4CR0, 1720 m, 14 km)",
     "snow_days": 2,
     "temp_station": "L'Ecreuleuse (FNH2, 2252 m, 12 km)"
@@ -482,7 +482,7 @@
     }
    ],
    "calibration": {
-    "updated": "2026-12-19",
+    "updated": "2026-12-26",
     "snow_station": "Planachaux (1PL0, 1870 m, 5 km)",
     "snow_days": 2,
     "temp_station": "Les Collines (ILI2, 2022 m, 4 km)"
@@ -520,7 +520,7 @@
     }
    ],
    "calibration": {
-    "updated": "2026-12-19",
+    "updated": "2026-12-26",
     "snow_station": "Planachaux (1PL0, 1870 m, 9 km)",
     "snow_days": 2,
     "temp_station": "Les Collines (ILI2, 2022 m, 8 km)"
@@ -562,7 +562,7 @@
     }
    ],
    "calibration": {
-    "updated": "2026-12-19",
+    "updated": "2026-12-26",
     "snow_station": "Planachaux (1PL0, 1870 m, 14 km)",
     "snow_days": 2,
     "temp_station": "Les Collines (ILI2, 2022 m, 14 km)"
@@ -600,7 +600,7 @@
     }
    ],
    "calibration": {
-    "updated": "2026-12-19",
+    "updated": "2026-12-26",
     "snow_station": "Morgins (1MI0, 1320 m, 6 km)",
     "snow_days": 1,
     "temp_station": "Les Collines (ILI2, 2022 m, 9 km)"
@@ -638,7 +638,7 @@
     }
    ],
    "calibration": {
-    "updated": "2026-12-19",
+    "updated": "2026-12-26",
     "snow_station": "Planachaux (1PL0, 1870 m, 12 km)",
     "snow_days": 2,
     "temp_station": "Les Collines (ILI2, 2022 m, 10 km)"
@@ -676,7 +676,7 @@
     }
    ],
    "calibration": {
-    "updated": "2026-12-19",
+    "updated": "2026-12-26",
     "snow_station": "Morgins (1MI0, 1320 m, 15 km)",
     "snow_days": 1,
     "temp_station": "Les Collines (ILI2, 2022 m, 13 km)"
@@ -714,7 +714,7 @@
     }
    ],
    "calibration": {
-    "updated": "2026-12-19",
+    "updated": "2026-12-26",
     "snow_station": "Morgins (1MI0, 1320 m, 12 km)",
     "snow_days": 1,
     "temp_station": "Loz (GRA2, 1984 m, 8 km)"
@@ -752,7 +752,7 @@
     }
    ],
    "calibration": {
-    "updated": "2026-12-19",
+    "updated": "2026-12-26",
     "snow_station": "Morgins (1MI0, 1320 m, 8 km)",
     "snow_days": 1,
     "temp_station": "Loz (GRA2, 1984 m, 7 km)"
@@ -790,7 +790,7 @@
     }
    ],
    "calibration": {
-    "updated": "2026-12-19",
+    "updated": "2026-12-26",
     "snow_station": "Planachaux (1PL0, 1870 m, 4 km)",
     "snow_days": 2,
     "temp_station": "Les Collines (ILI2, 2022 m, 6 km)"
@@ -828,7 +828,7 @@
     }
    ],
    "calibration": {
-    "updated": "2026-12-19",
+    "updated": "2026-12-26",
     "snow_station": "Planachaux (1PL0, 1870 m, 2 km)",
     "snow_days": 2,
     "temp_station": "Les Collines (ILI2, 2022 m, 1 km)"
@@ -866,7 +866,7 @@
     }
    ],
    "calibration": {
-    "updated": "2026-12-19",
+    "updated": "2026-12-26",
     "snow_station": "Morgins (1MI0, 1320 m, 2 km)",
     "snow_days": 1,
     "temp_station": "Les Collines (ILI2, 2022 m, 4 km)"
@@ -904,7 +904,7 @@
     }
    ],
    "calibration": {
-    "updated": "2026-12-19",
+    "updated": "2026-12-26",
     "snow_station": "Morgins (1MI0, 1320 m, 7 km)",
     "snow_days": 1,
     "temp_station": "Loz (GRA2, 1984 m, 8 km)"

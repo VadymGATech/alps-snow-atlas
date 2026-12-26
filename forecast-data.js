@@ -4,7 +4,7 @@
 // Alps version: the Alpine models (DWD ICON, MeteoSwiss ICON-CH, Meteo-France AROME, ECMWF, GFS);
 // no NWS or SNOTEL here. Resorts near a Swiss SLF station get corrections measured there
 // (tools/calibrate_alps.py: snowfall factors, model weights, temperature bias); the rest use model
-// water as is. Snow comes from the rain/snow split and the Kuchera ratio (snow.js). Internally everything stays in
+// water as is. Snow comes from the rain/snow split and the Kuchera ratio capped at 10:1 (snow.js). Internally everything stays in
 // inches, °F, mph and feet as in the original; units.js converts what the pages show.
 
 const POINT = { lat: 45.9612, lon: 6.9462, elevM: 2266, ft: 7434 };
@@ -35,7 +35,7 @@ const MODELS = [
 // stays on one grid throughout, so its correction is held at the 4-day value, before the
 // deterministic GFS's day-5 jump.
 const ENSEMBLES = [
-  { id: 'ecmwf_ifs025', suffix: 'ecmwf_ifs025_ensemble', parent: 'ecmwf_ifs025', maxLead: 7, name: 'ECMWF ensemble' },
+  { id: 'ecmwf_ifs025', suffix: 'ecmwf_ifs025_ensemble', parent: 'ecmwf_ifs', maxLead: 7, name: 'ECMWF ensemble' },
   { id: 'gfs025', suffix: 'ncep_gefs025', parent: 'gfs_global', maxLead: 4, name: 'GFS ensemble' },
 ];
 // Calibration is by lead day 1–7; later days reuse day 7
@@ -58,9 +58,12 @@ function mstOf(key) {
   const h = (hourOf(key) - (isDst(dateOf(key)) ? 1 : 0) + 24) % 24;
   return { month: +key.slice(5, 7), block: Math.floor(h / 3) };
 }
-// `wet`: the model has 0.01"+ this hour. Sensors read closer to the models while it snows than on
-// clear nights, so storm hours get the calibration's storm-hour adjustment on top.
+// `wet`: the model has precipitation this hour. Sensors read closer to the models while it snows than
+// on clear nights, so storm hours get the calibration's storm-hour adjustment on top, or, where the
+// calibration says so (temperature_dry_only: the Alps, measured in a mostly dry week), no correction:
+// up to 2 °F of it turned snow to rain and made storms at the stations read 30% too low.
 function tempBiasAt(calib, roll, model, lead, key, wet = false) {
+  if (wet && calib?.temperature_dry_only) return 0;
   const { month, block } = mstOf(key);
   const a = calib?.temperature_bias_month_3h?.[model]?.[month]?.[block] ?? 0;
   const b = roll?.[model]?.[lead]?.[block];
@@ -345,7 +348,7 @@ function build({ data, errors }) {
     const per = {};
     for (const m of MODELS) {
       const g = v => det[`${v}_${m.id}`]?.[i] ?? null;
-      const bias = tempBiasAt(calib, roll, m.id, lead, t, (det[`precipitation_${m.id}`]?.[i] ?? 0) >= 0.01);
+      const bias = tempBiasAt(calib, roll, m.id, lead, t, (det[`precipitation_${m.id}`]?.[i] ?? 0) > 0);
       const x = {
         water: g('precipitation'), tempRaw: g('temperature_2m'), temp700F: g('temperature_700hPa'),
         app: g('apparent_temperature'), rh: g('relative_humidity_2m'), ws: g('wind_speed_10m'),
@@ -378,7 +381,7 @@ function build({ data, errors }) {
       for (const mb of members) {
         if (ei == null || mb.p[ei] == null || mb.t[ei] == null) continue;
         const ml = Math.min(lead, mb.ens.maxLead);
-        const r = SNOW.hour({ water: mb.p[ei], tempF: mb.t[ei] + tempBiasAt(calib, roll, mb.ens.parent, ml, t, mb.p[ei] >= 0.01) },
+        const r = SNOW.hour({ water: mb.p[ei], tempF: mb.t[ei] + tempBiasAt(calib, roll, mb.ens.parent, ml, t, mb.p[ei] > 0) },
           factorAt(calib, mb.ens.parent, ml) * directionAt(calib, mb.ens.parent, sector), table);
         s += r.snow; w += r.water;
       }
@@ -445,7 +448,7 @@ function build({ data, errors }) {
         const w = obs ? obs.water : mb.p[i], tf = mb.t[i];
         if (w == null || tf == null) return;
         const ml = Math.min(lead, mb.ens.maxLead);
-        const s = obs ? obs.snow : SNOW.hour({ water: w, tempF: tf + tempBiasAt(calib, roll, mb.ens.parent, ml, t, w >= 0.01) },
+        const s = obs ? obs.snow : SNOW.hour({ water: w, tempF: tf + tempBiasAt(calib, roll, mb.ens.parent, ml, t, w > 0) },
           factorAt(calib, mb.ens.parent, ml) * directionAt(calib, mb.ens.parent, flowSector(flowDeg[dateOf(t)])), table).snow;
         memberDay[j][day] = (memberDay[j][day] || 0) + s;
         memberPeriod[j][per] = (memberPeriod[j][per] || 0) + s;

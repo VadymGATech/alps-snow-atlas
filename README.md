@@ -20,7 +20,7 @@ Then open http://localhost:8080 (the short page addresses like `/resorts` need t
   `python3 tools/resort_relief.py` for its card picture.
 - **Forecast models** (`forecast-data.js`): MeteoSwiss ICON-CH1/CH2, Météo-France AROME/ARPEGE, DWD ICON-D2/EU/global,
   ECMWF IFS HRES and GFS, blended; ECMWF and GFS ensembles for days 5–15 and the ranges. No NWS, SNOTEL or measured
-  per-resort corrections yet, so snow is model water × the rain/snow split and the Kuchera ratio (`snow.js`).
+  per-resort corrections yet, so snow is model water × the rain/snow split and the Kuchera ratio, capped at 10:1 (`snow.js`).
   The snow level is the models' own snowfall height.
 - **Units** (`units.js`): metric by default, US units as an option on the home page. The maths inside stays in
   inches, °F, mph and feet, as in the original.
