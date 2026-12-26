@@ -1,13 +1,13 @@
 // Which ski to take: one of the skis you own (kept on this phone, "My skis" on a resort's page), or
 // what to rent when the day wants a narrower one. A wider ski is never a rental: the widest one you own
-// does those days, and the ideal width is only mentioned. Shown as a small pair of skis under each day of the
-// 15-day strip (snowbars.js) and spelled out for the day tapped on a resort's page.
+// does those days, and the ideal width is only mentioned. Shown for the day tapped
+// on a resort's page, and kept off the 15-day strip, where it was clutter.
 //
 // The day's snow (dayFacts() in daytypes.js) decides what is ideal, as a width underfoot in mm: wide
 // floats in deep snow, narrow holds an edge on hard snow. `ideal` is what to ask a rental shop for;
 // `ok` is what does the job well enough that renting isn't worth the money. The owned ski closest to
 // ideal is the pick, unless it is wider than `ok`: then the pick is to rent. `how` is how an owned ski does
-// on the day when it is narrower than ideal, right, or wider.
+// on the day when it is narrower than ideal, right, or wider; a ski in KNOWN has its own words, from tests of it.
 const SKIS_KEY = 'alps.skis';
 const MY_SKIS = [{ name: 'Pandora 99', waist: 99 }];   // until "My skis" is changed on this phone
 const WAIST = [60, 140];     // widths accepted for a ski, mm
@@ -16,6 +16,8 @@ const FRESH_IN = 4;          // 10 cm
 const TOPUP_IN = 1.2;        // 3 cm: enough to soften a hard piste
 // Warm enough to turn the pistes to slush, or to corn on a sunny spring day
 const skiWarm = f => ['slush', 'spring'].some(id => DAY_TYPES.find(t => t.id === id).is(f));
+
+const skiIcy = f => DAY_TYPES.find(t => t.id === 'icy').is(f);
 
 // In order; the first whose `is` is true wins, and the last always is
 const SKI_NEEDS = [
@@ -38,18 +40,35 @@ const SKI_NEEDS = [
     ask: 'narrow, with freshly sharpened edges', how: ['Bites well, but gets nervous at speed',
       'Bites well on hard snow',
       'Hard work: it feels wide and slips on ice, so ski it gently or wait for the snow to soften'],
-    why: () => 'Thawed, then froze again: hard, icy pistes need a narrow ski that holds an edge', is: f => DAY_TYPES.find(t => t.id === 'icy').is(f) },
+    why: () => 'Thawed, then froze again: hard, icy pistes need a narrow ski that holds an edge', is: f => skiIcy(f) && f.skied < TOPUP_IN },
   { id: 'soft', kind: 'All-mountain ski', ideal: [88, 100], ok: [80, 112], egs: 'Völkl Kendo 88, Blizzard Black Pearl 88',
     ask: 'mid-width, for soft snow', how: ['Good on the pistes, less so in the soft heaps beside them',
       'Right at home: easy on soft pistes and in the heaps at the side',
       'Easy in soft snow, slower from edge to edge'],
-    why: f => skiWarm(f) ? 'Warm, softening snow: some width helps in the slush' : 'Some new snow on the pistes: an all-round ski is right', is: f => f.skied >= TOPUP_IN || f.before >= FRESH_IN || skiWarm(f) },
+    why: f => skiIcy(f) ? 'A little new snow over a hard base: an all-round ski copes with both' : skiWarm(f) ? 'Warm, softening snow: some width helps in the slush' : 'Some new snow on the pistes: an all-round ski is right', is: f => f.skied >= TOPUP_IN || f.before >= FRESH_IN || skiWarm(f) },
   { id: 'piste', kind: 'Piste ski', ideal: [72, 88], ok: [WAIST[0], 104], egs: 'Faction Dancer 79, Stöckli Stormrider 88',
     ask: 'narrower, for carving', how: ['Quick from edge to edge, less steady at speed',
       'Right at home carving groomed runs',
       'Good in long, fast turns, slower in short ones than a piste ski'],
     why: f => f.high == null ? 'Mostly groomed runs' : 'Little new snow, so mostly groomed runs', is: () => true },
 ];
+// How a ski skis, from published tests of it: [rating, what to expect] by what the day needs.
+// LINE Pandora 99 (130-99-120 mm, 18 m radius, camber with a raised tip and tail, soft tip, stiff tail, about
+// 1940 g; the same ski since its first season, 2024/25). Read December 2026: skiessentials.com ski tests 2025 to 2027,
+// fall-line.co.uk, forecastski.com, freeride.com, pick-a-ski.com. They agree on soft snow, chop and fast turns
+// (good), and on ice and very deep snow (its limits). They disagree on how calm it is flat out in rough snow.
+const KNOWN = [{ is: s => /pandora\W*99/i.test(s.name) && s.waist === 99, how: {
+  deep: () => ['OK', 'It floats, but this is a bit deep for it. Stay centred, keep some speed, and enjoy the trees, where it turns easily'],
+  fresh: f => f.high >= DAY_HEAVY_F
+    ? ['Good', 'It floats and steers easily, but heavy tracked snow knocks it about at speed, so go early']
+    : ['Great', 'Its best kind of day. It floats, pivots easily and pushes through chop once the snow is tracked. Flat out in rough snow it gets less calm'],
+  wet: () => ['Good', 'Wide enough to stay on top of slush. Heavy piles slow it down, so keep your weight centred'],
+  icy: () => ['Weak', 'It grips firm snow well for its width, but real ice is its weak spot. Make slower, rounder turns, or wait for the piste to soften'],
+  soft: f => skiIcy(f) ? ['OK', 'Good in the new snow, but it can skid where the ice shows through']
+    : skiWarm(f) ? ['Great', 'Easy in soft, slushy snow and bumps. Don\'t sit back: the tail is stiff and can catch']
+    : ['Great', 'Easy on soft pistes, in bumps and in the trees. Don\'t sit back: the tail is stiff and can catch'],
+  piste: () => ['Good', 'Best in fast, long turns on steeper runs, where it comes alive. Short, slow turns feel sluggish, and on a firm piste it feels a bit wide'],
+} }];
 const skiAmt = inches => `${U.snowTxt(inches)}${U.metric ? ' cm' : ''}`;
 const skiEsc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -75,10 +94,11 @@ function skiPick(b, date) {
   const need = SKI_NEEDS.find(n => n.is(f)), mid = (need.ideal[0] + need.ideal[1]) / 2;
   const best = [...mySkis()].sort((x, y) => Math.abs(x.waist - mid) - Math.abs(y.waist - mid))[0] || null;   // your closest to ideal
   const own = best && best.waist <= need.ok[1] ? best : null;
-  return { need, best, own, why: need.why(f), rough: date >= addDays(b.today, DAY_ROUGH) };
+  return { need, best, own, why: need.why(f), facts: f, rough: date >= addDays(b.today, DAY_ROUGH) };
 }
 const skiSide = (n, s) => s.waist < n.ideal[0] ? 0 : s.waist > n.ideal[1] ? 2 : 1;   // narrower than ideal, right, wider
-const skiFit = (n, s) => skiSide(n, s) === 1 ? 'Great' : s.waist >= n.ok[0] && s.waist <= n.ok[1] ? 'Good' : skiSide(n, s) ? 'Poor' : 'OK';
+const skiFit = (n, s) => skiSide(n, s) === 1 ? 'Great' : s.waist >= n.ok[0] && s.waist <= n.ok[1] ? 'Good' : skiSide(n, s) ? 'Weak' : 'OK';
+const skiHow = (n, s, f) => KNOWN.find(k => k.is(s))?.how[n.id](f) || [skiFit(n, s), n.how[skiSide(n, s)]];
 
 // A pair of skis, drawn as wide as the ski is (70 mm slim, 115 mm fat): pointed tips, narrower waist
 function skiIcon(waist) {
@@ -87,10 +107,6 @@ function skiIcon(waist) {
   return `<svg viewBox="0 0 24 24" aria-hidden="true"><g transform="translate(7.4 12.2) rotate(-7)">${ski}</g><g transform="translate(16.6 12.2) rotate(7)">${ski}</g></svg>`;
 }
 const pickWaist = p => p.own ? p.own.waist : Math.round((p.need.ideal[0] + p.need.ideal[1]) / 2);
-const skiLabel = p => p.own ? p.own.name : `Rent: ${p.need.kind.toLowerCase()}`;
-// Under a day in the strip: the skis over the ski's name, or Rent
-const skiTile = p => p ? `<div class="sk ${p.own ? 'own' : 'rent'}${p.rough ? ' rough' : ''}">${skiIcon(pickWaist(p))}<span>${p.own ? skiEsc(p.own.name) : 'Rent'}</span></div>` : '';
-
 // The tapped day in full: what to take, why, and what to ask for at a rental shop
 function skiDetail(b, date, resort) {
   const p = skiPick(b, date);
@@ -99,11 +115,11 @@ function skiDetail(b, date, resort) {
   // Your own location (resorts page) has no name to search shops by
   const place = !resort || resort.here ? '' : resort.name;
   const shops = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`ski rental ${place}`.trim())}`;
-  const fit = p.best && skiFit(n, p.best), wider = p.best && skiSide(n, p.best) === 0;   // wider: not worth renting
+  const [fit, how] = p.best ? skiHow(n, p.best, p.facts) : [], wider = p.best && skiSide(n, p.best) === 0;   // wider: not worth renting
   return `<div class="sk-day ${p.own ? 'own' : 'rent'}"><i class="sk-pic">${skiIcon(pickWaist(p))}</i><div>
       <p>Which ski${p.rough ? ' · rough guess this far out' : ''}</p>
       <h3>${p.own ? `Take your ${skiEsc(p.own.name)}` : `Rent a ${kind}`}</h3><small>${p.why}.</small></div></div>
-    ${p.best ? `<p class="sk-how"><b>How your ${skiEsc(p.best.name)} would ski <span class="${fit.toLowerCase()}">${fit}</span></b>${n.how[skiSide(n, p.best)]}.</p>` : ''}
+    ${p.best ? `<p class="sk-how"><b>How your ${skiEsc(p.best.name)} would ski <span class="${fit.toLowerCase()}">${fit}</span></b>${how}.</p>` : ''}
     <p class="sk-ideal">Ideal: ${kind}, ${n.ideal[0]}–${n.ideal[1]} mm underfoot, ${n.ask}. For example ${n.egs}.${wider || fit === 'Great' ? '' : ` <a href="${shops}" target="_blank" rel="noopener">Rental shops${place ? ' nearby' : ''}</a>`}</p>`;
 }
 // The list of skis, with a way to add and remove. onChange runs after each change
