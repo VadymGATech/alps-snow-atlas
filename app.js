@@ -28,21 +28,22 @@ if (typeof maplibregl === 'undefined') {
 }
 
 /* ---------- analysis tiles: wbca://mode/z/x/y?k=mask&s=minSlope, rendered in workers ---------- */
-const workers = Array.from({ length: Math.min(4, Math.max(2, (navigator.hardwareConcurrency || 4) - 1)) }, () => new Worker('tile-worker.js'));
+let workers = null;
 const pending = new Map();
 let jobId = 0;
-workers.forEach(w => w.onmessage = ({ data }) => {
+const onTile = ({ data }) => {
   const p = pending.get(data.id);
   if (!p) return;
   pending.delete(data.id);
   data.error ? p.reject(new Error(data.error)) : p.resolve({ data: data.png });
-});
+};
+const tileWorkers = () => workers ||= Array.from({ length: Math.min(4, Math.max(2, (navigator.hardwareConcurrency || 4) - 1)) }, () => { const w = new Worker('tile-worker.js'); w.onmessage = onTile; return w; });
 maplibregl.addProtocol('wbca', (params, abort) => {
   const u = new URL(params.url.replace('wbca://', 'http://x/'));
   const [, mode, z, x, y] = u.pathname.split('/');
   const id = ++jobId;
   // same tile column/row always goes to the same worker so its DEM cache gets reused
-  const w = workers[(+x * 7 + +y * 13) % workers.length];
+  const ws = tileWorkers(), w = ws[((x >> 1) * 7 + (y >> 1) * 13) % ws.length];
   return new Promise((resolve, reject) => {
     pending.set(id, { resolve, reject });
     abort.signal.addEventListener('abort', () => { pending.delete(id); reject(new DOMException('aborted', 'AbortError')); });
@@ -61,11 +62,16 @@ function lngLatToTile(lng, lat, z) {
 
 async function sampleAt(lng, lat, z = SAMPLE_Z) {
   const t = lngLatToTile(lng, lat, z);
-  const g = await paddedGrid(z, t.x, t.y);
-  if (!g) return null;
-  const i = (t.r + 1) * 258 + (t.q + 1);
-  const [slope, aspect] = hornAt(g, i, cellSize(z, t.y, t.r));
-  return { elev: g[i], slope, aspect };
+  const xs = [-1, 0, 1].map(d => t.q + d), ys = [-1, 0, 1].map(d => t.r + d), w = new Float32Array(9);
+  const c = await demTile(z, t.x, t.y);
+  if (!c) return null;
+  await Promise.all(ys.flatMap((r, j) => xs.map(async (q, i) => {
+    const dx = q < 0 ? -1 : q > 255 ? 1 : 0, dy = r < 0 ? -1 : r > 255 ? 1 : 0;
+    const n = dx || dy ? await demTile(z, t.x + dx, t.y + dy) : c;
+    w[j * 3 + i] = n ? n[(r & 255) * 256 + (q & 255)] : c[Math.min(255, Math.max(0, r)) * 256 + Math.min(255, Math.max(0, q))];
+  })));
+  const [slope, aspect] = hornAt(w, 4, cellSize(z, t.y, t.r), 3);
+  return { elev: w[4], slope, aspect };
 }
 
 /* ---------- geometry helpers ---------- */
@@ -138,8 +144,27 @@ const BASE_LAYERS = { topo: ['base'], photo: ['imagery'] };
 const TERRAIN_EXAG = 1.4, ANALYSIS_OPACITY = 0.6, MAX_ZOOM = 19;
 // Shading tiles are drawn at 512 px on sharp screens so they stay crisp
 const TILE_PX = devicePixelRatio >= 1.5 ? 512 : 256;
+const MAP_DEM_Z = DEM_MAX_Z;
 const basemap = () => store.get('basemap', 'photo');
 
+const STYLE = {
+    version: 8,
+    glyphs: 'https://demotiles.maplibre.org/font/{fontstack}/{range}.pbf',
+    sources: {
+      base: { type: 'raster', tiles: BASEMAP, tileSize: 256, maxzoom: 17, attribution: 'Map: <a href="https://opentopomap.org" target="_blank">OpenTopoMap</a> (CC-BY-SA), data © <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a> contributors' },
+      imagery: { type: 'raster', tiles: [IMAGERY], tileSize: 256, maxzoom: 19, attribution: 'Imagery © <a href="https://www.esri.com" target="_blank">Esri</a>, Maxar, Airbus and the GIS user community' },
+      dem: { type: 'raster-dem', tiles: [DEM_URL], encoding: 'terrarium', tileSize: 256, maxzoom: MAP_DEM_Z, attribution: '<a href="https://registry.opendata.aws/terrain-tiles/" target="_blank">AWS Terrain Tiles</a>; avalanche regions <a href="https://www.avalanches.org" target="_blank">EAWS</a>' },
+
+    },
+    layers: [
+      { id: 'bg', type: 'background', paint: { 'background-color': '#1a2028' } },
+      { id: 'base', type: 'raster', source: 'base', layout: { visibility: basemap() === 'topo' ? 'visible' : 'none' } },
+      { id: 'imagery', type: 'raster', source: 'imagery', layout: { visibility: basemap() === 'photo' ? 'visible' : 'none' } },
+      { id: 'hillshade', type: 'hillshade', source: 'dem', paint: { 'hillshade-exaggeration': 0.35, 'hillshade-shadow-color': '#26303a' } },
+    ],
+    sky: { 'sky-color': '#9cc3e6', 'horizon-color': '#dfe9f2', 'fog-color': '#dfe9f2', 'sky-horizon-blend': 0.5, 'horizon-fog-blend': 0.6, 'fog-ground-blend': 0.85 },
+  };
+const wantId = new URLSearchParams(location.search).get('r');
 let map;
 try { map = new maplibregl.Map({
   container: 'map',
@@ -151,23 +176,7 @@ try { map = new maplibregl.Map({
   maxZoom: MAX_ZOOM,
   hash: false,
   attributionControl: { compact: true },
-  style: {
-    version: 8,
-    glyphs: 'https://demotiles.maplibre.org/font/{fontstack}/{range}.pbf',
-    sources: {
-      base: { type: 'raster', tiles: BASEMAP, tileSize: 256, maxzoom: 17, attribution: 'Map: <a href="https://opentopomap.org" target="_blank">OpenTopoMap</a> (CC-BY-SA), data © <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a> contributors' },
-      imagery: { type: 'raster', tiles: [IMAGERY], tileSize: 256, maxzoom: 19, attribution: 'Imagery © <a href="https://www.esri.com" target="_blank">Esri</a>, Maxar, Airbus and the GIS user community' },
-      dem: { type: 'raster-dem', tiles: [DEM_URL], encoding: 'terrarium', tileSize: 256, maxzoom: DEM_MAX_Z, attribution: '<a href="https://registry.opendata.aws/terrain-tiles/" target="_blank">AWS Terrain Tiles</a>; avalanche regions <a href="https://www.avalanches.org" target="_blank">EAWS</a>' },
-      demhs: { type: 'raster-dem', tiles: [DEM_URL], encoding: 'terrarium', tileSize: 256, maxzoom: DEM_MAX_Z },
-    },
-    layers: [
-      { id: 'bg', type: 'background', paint: { 'background-color': '#1a2028' } },
-      { id: 'base', type: 'raster', source: 'base', layout: { visibility: basemap() === 'topo' ? 'visible' : 'none' } },
-      { id: 'imagery', type: 'raster', source: 'imagery', layout: { visibility: basemap() === 'photo' ? 'visible' : 'none' } },
-      { id: 'hillshade', type: 'hillshade', source: 'demhs', paint: { 'hillshade-exaggeration': 0.35, 'hillshade-shadow-color': '#26303a' } },
-    ],
-    sky: { 'sky-color': '#9cc3e6', 'horizon-color': '#dfe9f2', 'fog-color': '#dfe9f2', 'sky-horizon-blend': 0.5, 'horizon-fog-blend': 0.6, 'fog-ground-blend': 0.85 },
-  },
+  style: wantId ? undefined : STYLE,
 }); } catch (e) {
   mapError(/webgl/i.test(e.message) ? WEBGL_HELP : `<b>The map couldn’t start.</b><p>${esc(e.message)}</p>`);
   throw e;
@@ -211,10 +220,35 @@ map.addControl(new RotateControl(), 'top-right');
 map.addControl(new maplibregl.ScaleControl({ unit: U.metric ? 'metric' : 'imperial' }), 'bottom-right');
 // Where you are: the blue dot follows you with the way the phone faces; the readout says your height,
 // the slope under you, its aspect and the nearest resort
-const geo = new maplibregl.GeolocateControl({ positionOptions: { enableHighAccuracy: true }, trackUserLocation: true, showUserHeading: true, fitBoundsOptions: { maxZoom: 15 } });
+const geo = new maplibregl.GeolocateControl({ positionOptions: { enableHighAccuracy: true }, trackUserLocation: true, fitBoundsOptions: { maxZoom: 15 } });
 map.addControl(geo, 'top-right');
+// The way the phone faces: MapLibre has no heading option (that's Mapbox), so a needle on the dot.
+// iPhones ask once, and only from a tap
+const needle = Object.assign(document.createElement('i'), { className: 'heading' });
+let facing = null;
+const drawNeedle = () => {
+  if (facing == null) return;
+  const dot = document.querySelector('.maplibregl-user-location-dot');
+  if (dot && needle.parentNode !== dot) dot.append(needle);
+  needle.style.transform = `rotate(${facing - map.getBearing()}deg)`;
+};
+const onTurn = e => {
+  const h = e.webkitCompassHeading ?? (e.absolute && e.alpha != null ? 360 - e.alpha : null);
+  if (h != null) { facing = h + (screen.orientation?.angle || 0); drawNeedle(); }
+};
+document.querySelector('.maplibregl-ctrl-geolocate').addEventListener('click', () => {
+  const O = window.DeviceOrientationEvent, ev = 'ondeviceorientationabsolute' in window ? 'deviceorientationabsolute' : 'deviceorientation';
+  Promise.resolve(O?.requestPermission?.() ?? 'granted').then(r => { if (r === 'granted') addEventListener(ev, onTurn); }).catch(() => {});
+});
+map.on('rotate', drawNeedle);
+// MapLibre leaves the view at the old ground height after a GPS move, so the dot climbs off the screen
+// on a lift: put the centre back on the ground. Your own zoom is kept between fixes.
+map.on('moveend', e => { if (e.geolocateSource && !e.settled) map.jumpTo({ center: map.getCenter() }, { geolocateSource: true, settled: true }); });
+map.on('zoomend', e => { if (!e.geolocateSource && geo._watchState === 'ACTIVE_LOCK') geo.options.fitBoundsOptions.maxZoom = map.getZoom(); });
 // The map credits start folded to their (i) button instead of covering the map
-map.once('idle', () => document.querySelector('.maplibregl-ctrl-attrib.maplibregl-compact-show')?.classList.remove('maplibregl-compact-show'));
+const foldCredits = () => document.querySelector('.maplibregl-ctrl-attrib.maplibregl-compact-show')?.classList.remove('maplibregl-compact-show');
+map.once('idle', foldCredits);
+setTimeout(foldCredits, 5000);   // 'idle' never comes while a tile server is failing
 
 /* ---------- tour styling ---------- */
 const TOUR_COLOR = '#2ee6ff';
@@ -241,7 +275,7 @@ function addTourImages() {
 }
 // With a tour picked, the others step back so the picked one (drawn as the yellow route) stands out
 function styleTours(selectedId) {
-  if (!map.getLayer('tours-line')) return;
+  if (!map.style || !map.getLayer('tours-line')) return;
   // No tour picked: every line at full strength. A tour picked: it is drawn as the yellow route,
   // so its cyan copy hides and the rest step back.
   const v = (full, picked, others) => selectedId ? ['case', ['==', ['get', 'id'], selectedId], picked, others] : full;
@@ -258,7 +292,7 @@ function applyFocus(on) {
   state.focus = on; store.set('focus', on);
   const b = document.getElementById('focus-btn');
   if (b) { b.setAttribute('aria-pressed', String(on)); b.classList.toggle('on', on); }
-  if (!map.getLayer('analysis')) return;
+  if (!map.style || !map.getLayer('analysis')) return;
   for (const [id, [prop, v]] of Object.entries(FOCUS_FADE)) {
     if (!map.getLayer(id)) continue;
     if (on) map.setPaintProperty(id, prop, v);
@@ -273,6 +307,14 @@ function analysisTiles() {
   return [`wbca://${state.mode}/{z}/{x}/{y}?p=${TILE_PX}${q}`];
 }
 
+// ?r=<id>: point the map there before any tile is asked for
+// Until then the map has no style, and MapLibre throws on a touch
+if (wantId) map.getCanvasContainer().style.pointerEvents = 'none';
+map.once('style.load', () => { map.getCanvasContainer().style.pointerEvents = ''; });
+if (wantId) loadResorts().then(rs => {
+  const go = rs.find(r => r.id === wantId);
+  if (go) map.jumpTo({ center: [go.point.lon, go.point.lat], zoom: 14, pitch: 50, bearing: 0 });
+}).catch(() => {}).finally(() => map.setStyle(STYLE));
 map.once('style.load', async () => {
   map.setTerrain({ source: 'dem', exaggeration: TERRAIN_EXAG });
 
@@ -287,11 +329,9 @@ map.once('style.load', async () => {
 
   // No slide-path data in the Alps yet; the zones are the EAWS micro-regions, filled by today's level
   const paths = { type: 'FeatureCollection', features: [] };
-  const zones = await fetch('data/eaws_alps.geojson').then(r => r.json());
+  const zones = { type: 'FeatureCollection', features: [] };
   state.avyPaths = paths;
-  state.zones = zones;
   paths.features.forEach(f => { f.bbox = bboxOf(f.geometry); });
-  zones.features.forEach(f => { f.bbox = bboxOf(f.geometry); });
 
   map.addSource('zones', { type: 'geojson', data: zones, promoteId: 'id' });
   // Today's danger level as a light wash over each region (EAWS colours), clearer when zoomed out
@@ -300,7 +340,7 @@ map.once('style.load', async () => {
     'fill-opacity': ['interpolate', ['linear'], ['zoom'], 7, 0.45, 11, 0.16, 14, 0.06] } });
   map.addLayer({ id: 'zones-line', type: 'line', source: 'zones', paint: { 'line-color': '#e8f1ff', 'line-width': 1.2, 'line-dasharray': [3, 2], 'line-opacity': 0.7 } });
   paintZones();
-  map.addSource('zone-labels', { type: 'geojson', data: { type: 'FeatureCollection', features: zones.features.map(f => ({ type: 'Feature', properties: f.properties, geometry: { type: 'Point', coordinates: labelPoint(f) } })) } });
+  map.addSource('zone-labels', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
   // Pistes and lifts (OpenSnowMap, from OpenStreetMap) and hiking/touring trails (Waymarked Trails)
   map.addSource('pistes', { type: 'raster', tiles: ['https://tiles.opensnowmap.org/pistes/{z}/{x}/{y}.png'], tileSize: 256, maxzoom: 18, attribution: 'Pistes <a href="https://www.opensnowmap.org" target="_blank">OpenSnowMap</a> (CC-BY-SA)' });
   map.addLayer({ id: 'pistes', type: 'raster', source: 'pistes', paint: { 'raster-opacity': 1, 'raster-fade-duration': 0 } });
@@ -348,6 +388,7 @@ map.once('style.load', async () => {
   loadUacRoutes();
   loadTours();
   loadAltaSnow();
+  loadZones();
   avyRegionAt();
   fetch('data/nhd_streams.geojson').then(r => r.json()).then(g => {
     state.streams = g.features.flatMap(f => (f.geometry.type === 'MultiLineString' ? f.geometry.coordinates : [f.geometry.coordinates])
@@ -409,6 +450,7 @@ const inBbox = (pt, b) => pt[0] >= b[0] && pt[0] <= b[2] && pt[1] >= b[1] && pt[
 const readout = document.getElementById('readout');
 let readoutSeq = 0, readoutTimer = null;
 map.on('mousemove', e => {
+  if (matchMedia('(hover: none)').matches) return;   // a tap also sends a mouse move
   clearTimeout(readoutTimer);
   readoutTimer = setTimeout(async () => {
     const seq = ++readoutSeq;
@@ -418,7 +460,7 @@ map.on('mousemove', e => {
     readout.textContent = `${fmt(U.metric ? s.elev : s.elev * FT)} ${U.elevU} · ${fmt(s.slope)}° · ${aspectLabel(s.aspect)}${zone ? ' · ' + zone.properties.name : ''}`;
   }, 60);
 });
-map.on('mouseout', () => { readout.textContent = ''; });
+map.on('mouseout', () => { if (!matchMedia('(hover: none)').matches) readout.textContent = ''; });
 // On a phone (no hover) a tap shows the same for the tapped spot for a few seconds, then your own position again
 let tapUntil = 0, here = null, allResorts = [];
 async function pointText(lng, lat) {
@@ -436,8 +478,9 @@ async function showHere() {
   if (here && Date.now() >= tapUntil) readout.textContent = t ? `You: ${t}${nearTxt}` : '';
 }
 geo.on('geolocate', p => { here = [p.coords.longitude, p.coords.latitude]; showHere(); });
-geo.on('trackuserlocationend', () => {});
-geo.on('error', () => { here = null; });
+const hereOff = msg => { here = null; tapUntil = 0; readout.textContent = msg; };
+geo.on('trackuserlocationend', () => { if (geo._watchState === 'OFF') hereOff(''); });
+geo.on('error', e => hereOff(e.code === 1 ? 'Location is off for this site: allow it in iPhone Settings, then reload' : 'Finding your location…'));
 map.on('click', async e => {
   if (matchMedia('(hover: hover)').matches) return;
   tapUntil = Date.now() + 6000;
@@ -446,6 +489,16 @@ map.on('click', async e => {
   setTimeout(() => { if (Date.now() >= tapUntil) { if (here) showHere(); else readout.textContent = ''; } }, 6100);
 });
 
+async function loadZones() {
+  let zones;
+  try { const r = await fetch('data/eaws_alps.geojson'); if (!r.ok) throw new Error(r.status); zones = await r.json(); } catch { return; }   // the map works without them
+  zones.features.forEach(f => { f.bbox = bboxOf(f.geometry); });
+  state.zones = zones;
+  map.getSource('zones').setData(zones);
+  map.getSource('zone-labels').setData({ type: 'FeatureCollection', features: zones.features.map(f => ({ type: 'Feature', properties: f.properties, geometry: { type: 'Point', coordinates: labelPoint(f) } })) });
+  paintZones();
+  avyRegionAt();
+}
 // The EAWS region under the middle of the map: the Avalanche button shows its level (risk.js)
 function avyRegionAt() {
   if (!state.zones) return;
@@ -459,7 +512,7 @@ function avyRegionAt() {
 // Today's level on every region, once the day's file is in (risk.js)
 function paintZones() {
   const r = globalThis.avyNow?.ratings;
-  if (!r || !map.getSource('zones') || !state.zones) return;
+  if (!r || !state.zones || !map.getSource('zones')) return;
   for (const f of state.zones.features) map.setFeatureState({ source: 'zones', id: f.properties.id }, { level: r[f.properties.id] || 0 });
 }
 document.addEventListener('avychange', paintZones);
@@ -489,7 +542,7 @@ function bindUI() {
   });
   const fb = $('focus-btn');
   if (fb) fb.onclick = () => applyFocus(!state.focus);
-  applyFocus(store.get('focus', false));
+  applyFocus(false);   // it only helps tour lines, and there are none yet
 
   // rose: min slope stepper, All / Clear
   const slope = d => { state.minSlope = Math.min(50, Math.max(20, state.minSlope + d)); $('minslope').textContent = `${state.minSlope}°`; store.set('minSlope', state.minSlope); refreshAnalysis(); updateRoute(); };
@@ -880,6 +933,7 @@ async function loadTours() {
   // the map only needs the line and its name; the guide reads the rest from state.tours
   map.getSource('tours')?.setData({ type: 'FeatureCollection', features: state.tours.features.map(f => ({ type: 'Feature', geometry: f.geometry, properties: { id: f.properties.id, name: f.properties.name } })) });
   map.getSource('tour-ends')?.setData({ type: 'FeatureCollection', features: state.tours.features.map(f => ({ type: 'Feature', geometry: { type: 'Point', coordinates: f.geometry.coordinates.at(-1) }, properties: { id: f.properties.id, name: f.properties.name } })) });
+  document.getElementById('m-tours-row').hidden = document.getElementById('focus-btn').hidden = !state.tours.features.length;
   styleTours(state.tourId);
   if (state.tourId && !tourById(state.tourId)) state.tourId = null;
   renderTours();
@@ -1332,8 +1386,9 @@ async function loadAltaSnow() {
   try { rs = await loadResorts(); } catch { return; }
   allResorts = rs;
   // forecast page's "on the 3D map" link: backcountry?r=<id> opens over that resort, looking down its pistes
-  const want = new URLSearchParams(location.search).get('r'), go = rs.find(r => r.id === want);
-  if (go) map.jumpTo({ center: [go.point.lon, go.point.lat], zoom: 14, pitch: 50, bearing: 0 });
+  // Labels fade behind terrain, but MapLibre rechecks only on a move: recheck as the ground loads
+  let recheck;
+  map.on('sourcedata', e => { if (e.sourceId === 'dem' && e.tile) { clearTimeout(recheck); recheck = setTimeout(() => map.fire('move'), 300); } });
   for (const r of rs) {
     const marker = document.createElement('a');
     marker.className = 'alta-marker'; marker.href = `forecast?r=${encodeURIComponent(r.id)}`;
@@ -1348,15 +1403,17 @@ async function loadAltaSnow() {
 // A marker's next 5 days load once it's on screen, so opening the map doesn't fetch every resort
 const markers = [];
 function fillMarkers() {
+  if (map.getZoom() < 10) return;
   const bb = map.getBounds();
   for (const m of markers) {
     if (m.asked || !bb.contains([m.r.point.lon, m.r.point.lat])) continue;
+    if (Date.now() - (m.failed || 0) < 60e3) continue;
     m.asked = true;
     resortForecast(m.r.id).then(({ b }) => {
       const next5 = b.days.slice(0, 5).reduce((s, d) => s + (d.snow || 0), 0);
       m.marker.querySelector('span').textContent = `${m.r.name} ${U.snowTxt(next5)}${U.metric ? ' cm' : ''}`;
       m.marker.title = `${m.r.name}: ${U.snowTxt(next5)}${U.metric ? ' cm' : ''} in the next 5 days. Open the full forecast.`;
-    }).catch(() => { m.asked = false; });
+    }).catch(() => { m.asked = false; m.failed = Date.now(); });
   }
 }
 

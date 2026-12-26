@@ -38,7 +38,7 @@ function demTile(z, x, y) {
     })
     .catch(() => { tileCache.delete(k); return null; });
   tileCache.set(k, p);
-  if (tileCache.size > 500) tileCache.delete(tileCache.keys().next().value);
+  if (tileCache.size > 96) tileCache.delete(tileCache.keys().next().value);
   return p;
 }
 
@@ -64,7 +64,7 @@ function paddedGrid(z, x, y) {
     return g;
   });
   gridCache.set(k, p);
-  if (gridCache.size > 60) gridCache.delete(gridCache.keys().next().value);
+  if (gridCache.size > 12) gridCache.delete(gridCache.keys().next().value);
   return p;
 }
 

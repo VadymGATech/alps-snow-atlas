@@ -25,11 +25,11 @@ const shortDate = d => new Date(d + 'T12:00:00Z').toLocaleDateString('en-US', { 
 
 function cardBody(r) {
   const x = got[r.id];
-  if (!x) return '<div class="rc-wait" aria-busy="true"><div class="skeleton" style="height:200px"></div></div>';
+  if (!x) return '<div class="rc-wait" aria-busy="true"><div class="skeleton" style="height:360px"></div></div>';
   if (x.error) return `<div class="banner warn rc-wait">${ICON.alert}<div><b>Forecast unavailable</b>${esc(x.error)}</div></div>`;
-  return next15(x.b, pastDays(x.raw, x.b), { stacked: true });
+  return x.html ||= next15(x.b, pastDays(x.raw, x.b), { stacked: true });
 }
-const powSoon = r => got[r.id]?.b?.days.slice(0, 5).some(d => (d.snow ?? 0) >= POWDER_IN - 0.5);
+const powSoon = r => got[r.id]?.b?.days.slice(0, 5).some(d => isPow(d.snow));
 
 function groups() {
   const f = favs();
@@ -38,9 +38,12 @@ function groups() {
 function renderChips() {
   const gs = groups();
   if (!gs.includes(group)) group = gs[0];
-  $('groups').innerHTML = gs.map(g => `<button type="button" class="rchip" data-group="${esc(g)}" aria-pressed="${g === group}">${g === 'Starred' ? ICON.star : ''}${esc(g)}</button>`).join('');
+  const html = gs.map(g => `<button type="button" class="rchip" data-group="${esc(g)}" aria-pressed="${g === group}">${g === 'Starred' ? ICON.star : ''}${esc(g)}</button>`).join('');
+  if (html === chipsHtml) return;
+  $('groups').innerHTML = chipsHtml = html;
   $('groups').querySelector('[aria-pressed="true"]')?.scrollIntoView({ block: 'nearest', inline: 'center' });
 }
+let chipsHtml = '';
 const shown = () => {
   const f = favs();
   return order().filter(r => group === 'All' || (group === 'Starred' ? f.includes(r.id) : r.group === group));
@@ -49,9 +52,9 @@ const shown = () => {
 function render() {
   const f = favs(), today = localKey(new Date()).slice(0, 10);
   renderChips();
-  // A card redrawn when its forecast arrives keeps where its strip was swiped to
-  const at = {};
-  $('list').querySelectorAll('.st-scroll.has-past[data-opened]').forEach(s => { at[s.closest('.rcard').dataset.id] = s.scrollLeft; });
+  // Cards keep where their strips were swiped to, and the button that had focus keeps it
+  const at = {}, focus = document.activeElement?.dataset?.star;
+  $('list').querySelectorAll('.st-scroll').forEach(s => { if (s.scrollLeft) at[s.closest('.rcard').dataset.id] = s.scrollLeft; });
   // Starred first, then the pass groups in the list's order, each under its name
   let lastGroup = null;
   $('list').innerHTML = shown().map(r => {
@@ -70,41 +73,74 @@ function render() {
       ${cardBody(r)}
     </article>`;
   }).join('');
-  $('list').querySelectorAll('.st-scroll.has-past').forEach(s => { const v = at[s.closest('.rcard').dataset.id]; if (v != null) s.dataset.at = v; });
+  for (const id in at) { const s = cardOf(id)?.querySelector('.st-scroll'); if (s) s.dataset.at = s.scrollLeft = at[id]; }
   fitStrips();
+  onScreen.disconnect(); watch($('list'));
+  if (focus) cardOf(focus)?.querySelector('[data-star]').focus({ preventScroll: true });
 }
+const cardOf = id => $('list').querySelector(`.rcard[data-id="${id}"]`);
+// One card's forecast arrived: only that card changes, so nothing else is laid out or painted again
+function drawCard(id) {
+  const c = cardOf(id);
+  if (!c) return;
+  const was = c.querySelector('.st-scroll')?.scrollLeft;
+  c.querySelector('header').nextElementSibling.outerHTML = cardBody(resorts.find(r => r.id === id));
+  c.classList.toggle('pow', !!powSoon({ id }));
+  const s = c.querySelector('.st-scroll');
+  if (!s) return;
+  if (was) s.dataset.at = s.scrollLeft = was;
+  openAtToday(s); fitStrip(s);
+  watch(c);
+}
+// Falling snow and the loading shimmer run only while on screen: the browser keeps redrawing them otherwise
+const onScreen = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('seen', e.isIntersecting)));
+const watch = el => el.querySelectorAll('.tl-col.pow, .skeleton').forEach(c => onScreen.observe(c));
 
+let run = 0, busy = 0, io = null, observeCards = () => {};
 async function load(force) {
+  const me = ++run;   // a newer load (Refresh, coming back to the app) makes this one's answers void
+  busy = 0;
   $('status').textContent = 'Loading…';
   $('refresh').classList.add('spin');
-  try { resorts = await loadResorts(); } catch (e) { $('status').textContent = `Couldn't load the resort list: ${e.message}`; $('refresh').classList.remove('spin'); return; }
-  if (force) resorts.forEach(r => delete got[r.id]);
+  try { resorts = await loadResorts(); } catch (e) { if (me === run) { $('status').textContent = `Couldn't load the resort list: ${e.message}`; $('refresh').classList.remove('spin'); } return; }
+  if (me !== run) return;
   render();
+  // Back from a forecast when the page wasn't kept in memory: the list was empty when the browser tried to go back to its place
+  if (me === 1 && performance.getEntriesByType('navigation')[0]?.type === 'back_forward') { try { scrollTo(0, +sessionStorage.getItem('alps.resortsY') || 0); } catch { /* top */ } }
   // Each card's forecast loads when the card comes near the screen (two dozen resorts' model runs at
-  // once would be a lot of data on a phone). A saved forecast too old to reuse is drawn at once and
-  // replaced when the fresh one arrives; if that fails, the saved one stays.
+  // once would be a lot of data on a phone). What a card already shows stays until the fresh one is
+  // here, and stays for good if that fails.
   const asked = new Set();
-  const one = id => fetchAll(force, id, s => { got[id] = { raw: s, b: build(s) }; render(); observe(); })
-    .then(raw => { got[id] = { raw, b: build(raw) }; })
-    .catch(e => { if (!got[id]?.raw) got[id] = { error: e.message }; })
-    .finally(() => { render(); observe(); status(); });
+  const one = id => {
+    busy++;
+    if (got[id]?.error) { delete got[id]; drawCard(id); }
+    fetchAll(force, id, s => { if (me === run) { got[id] = { raw: s, b: build(s) }; drawCard(id); } })
+      .then(raw => { const b = build(raw); if (me === run) { got[id] = { raw, b }; drawCard(id); } })
+      .catch(e => { if (me !== run) return; if (got[id]?.raw) got[id].failed = true; else { got[id] = { error: e.message }; drawCard(id); } })
+      .finally(() => { if (me === run) { busy--; status(); } });
+  };
   io?.disconnect();
   io = new IntersectionObserver(es => es.forEach(e => {
     const id = e.target.dataset.id;
     if (e.isIntersecting && !asked.has(id)) { asked.add(id); one(id); }
   }), { rootMargin: '600px 0px' });
-  const observe = observeCards = () => { io.disconnect(); $('list').querySelectorAll('.rcard').forEach(c => { if (!asked.has(c.dataset.id)) io.observe(c); }); };
-  observe();
+  observeCards = () => { io.disconnect(); $('list').querySelectorAll('.rcard').forEach(c => { if (!asked.has(c.dataset.id)) io.observe(c); }); };
+  observeCards();
 }
-let io = null, observeCards = () => {};
 function status() {
-  const ok = resorts.filter(r => got[r.id]?.raw);
-  const at = Math.min(...ok.map(r => got[r.id].raw.at));
-  const saved = ok.some(r => got[r.id].raw.saved);
+  if (busy) return;   // still loading: say how it went once everything asked for is in
   $('refresh').classList.remove('spin');
-  if (!ok.length) { if (!Object.keys(got).length) return; }
-  $('status').innerHTML = ok.length ? `${saved ? 'Saved' : 'Updated'} ${new Date(at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}${saved ? ", couldn't update" : ''}` : 'Forecasts unavailable';
+  const ok = resorts.map(r => got[r.id]).filter(x => x?.raw);
+  if (!ok.length) { if (Object.keys(got).length) $('status').textContent = 'Forecasts unavailable'; return; }
+  const failed = ok.filter(x => x.failed), at = new Date(Math.min(...(failed.length ? failed : ok).map(x => x.raw.at)));
+  const day = at.toDateString() === new Date().toDateString() ? {} : { weekday: 'short' };
+  $('status').textContent = `${failed.length ? 'Saved' : 'Updated'} ${at.toLocaleTimeString([], { ...day, hour: 'numeric', minute: '2-digit' })}${failed.length ? ", couldn't update" : ''}`;
 }
+// iOS keeps the page in memory for days: coming back to it brings old forecasts up to date
+const oldest = () => Math.min(...Object.values(got).map(x => x.raw?.at ?? 0));
+document.addEventListener('visibilitychange', () => { if (!document.hidden && !busy && Object.keys(got).length && Date.now() - oldest() > CACHE_MIN * 60e3) load(false); });
+addEventListener('pagehide', () => { try { sessionStorage.setItem('alps.resortsY', scrollY); } catch { /* opens at the top */ } });
+addEventListener('pageshow', e => { if (e.persisted && !busy && Object.keys(got).length && Date.now() - oldest() > CACHE_MIN * 60e3) load(false); });
 
 $('list').addEventListener('click', ev => {
   // The strip sits above the card's link so it can be swiped; a tap on it opens the forecast too

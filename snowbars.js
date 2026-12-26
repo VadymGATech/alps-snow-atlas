@@ -10,8 +10,9 @@ function precipType({ snow, water, frac }) {
 }
 const PTYPE_NAME = { snow: 'Snow', mix: 'Snow/rain mix', rain: 'Rain', none: 'Dry' };
 // Colour (used as class t-<colour>): orange wins for a day that rounds to 6"+
-const snowClass = d => (d.snow ?? 0) >= POWDER_IN - 0.5 ? 'pow' : precipType(d);
-const snowLabel = v => v == null ? '' : v >= 0.5 ? U.snowTxt(v) : v > 0.05 ? 'T' : '';
+// A powder day is one that shows as 15 cm (6") or more once rounded
+const isPow = v => v != null && Math.round(U.snow(v)) >= (U.metric ? 15 : 6);
+const snowClass = d => isPow(d.snow) ? 'pow' : precipType(d);
 
 // Likely range around the blend (which sets the amount), for a day or 12-hour period. Two
 // uncertainties, combined as independent: how much water, from the ensembles' middle half; and,
@@ -59,28 +60,38 @@ function next15(b, past = [], { stacked = false, pick = null } = {}) {
   // The day under each column: 'Wed 9' on the forecast page; 'Wed' over '12/9' on the resort cards (stacked)
   const day = d => stacked ? `${d.date === b.today ? 'Today' : dow(d.date)}<span>${+d.date.slice(5, 7)}/${dom(d.date)}</span>`
     : d.date === b.today ? 'Today' : `${dow(d.date)} <span>${dom(d.date)}</span>`;
-  const per = d => [b.periods.find(p => !p.isDay && p.date === addDays(d.date, -1)), b.periods.find(p => p.isDay && p.date === d.date)];
+  const byKey = Object.fromEntries((b.stripPeriods || b.periods).map(p => [p.key, p]));
+  const per = d => [byKey[`${addDays(d.date, -1)}N`], byKey[`${d.date}D`]];
   const max = Math.max(2, ...b.days.flatMap(d => { const ps = per(d); return ps[0] || ps[1] ? ps.map(p => p?.snow || 0) : [d.snow || 0]; }));
-  const val = v => v >= 0.5 ? U.snowTxt(v) : v > 0.05 ? 'T' : '0';
-  const bar = (p, icon, scale = max) => {
+  const one = v => U.snow(v) >= 0.5;   // rounds to 1 or more in the unit shown
+  const val = v => one(v) ? U.snowTxt(v) : v > 0.05 ? 'T' : '0';
+  const bar = (p, icon, scale = max, txt) => {
     if (!p) return '<div class="tl-bar"></div>';
-    const v = p.snow || 0, rain = precipType(p) === 'rain' && (p.water || 0) >= 0.01, wet = v >= 0.5 || rain;
-    const lab = icon ? `<span class="${wet ? '' : 'zero'}">${ICON[icon]}${wet ? (rain && v < 0.5 ? 'R' : val(v)) : ''}</span>` : '';
+    const v = p.snow || 0, rain = precipType(p) === 'rain' && (p.water || 0) >= 0.01, wet = txt || one(v) || rain;
+    const lab = icon ? `<span class="${wet ? '' : 'zero'}">${ICON[icon]}${wet ? (rain && !one(v) ? 'R' : txt ?? val(v)) : ''}</span>` : '';
     return `<div class="tl-bar ${icon || 'one'}">${lab}<i class="t-${rain ? 'rain' : snowClass(p)}" style="height:${Math.max(3, Math.round(BAR_PX * (rain ? Math.max(v, 0.3) : v) / scale))}px"></i></div>`;
+  };
+  // Night and day as whole numbers that add up to the total shown: a rounding gap goes to the one it moves least
+  const split = (n, dy, v) => {
+    const x = [n, dy].map(p => U.snow(p?.snow || 0)), r = x.map(Math.round), gap = Math.round(U.snow(v)) - r[0] - r[1];
+    if (!n || !dy || !gap) return [];
+    const i = gap * (x[0] - r[0]) >= gap * (x[1] - r[1]) ? 0 : 1;
+    r[i] += gap;
+    return r.map((q, j) => j === i ? (q > 0 ? `${q}${U.snowMark}` : '') : undefined);
   };
   const pastMax = Math.max(max, ...past.map(d => d.snow || 0));
   const fell = past.map((d, i) => {
     const v = d.snow, tot = v == null ? '–' : val(v);
     return `<div class="tl-col past${i === 5 || i === 10 ? ' wk' : ''}${v == null || v < 0.5 ? ' dry' : ''}" role="group" aria-label="${dow(d.date)} ${dom(d.date)}: ${tot}">
-      <div class="tl-plot"><b class="tl-tot${(v ?? 0) >= POWDER_IN - 0.5 ? ' c-pow' : ''}">${tot}</b><div class="tl-bars">${v == null ? bar(null) : bar({ snow: v }, '', pastMax)}</div></div>
+      <div class="tl-plot"><b class="tl-tot${isPow(v) ? ' c-pow' : ''}">${tot}</b><div class="tl-bars">${v == null ? bar(null) : bar({ snow: v }, '', pastMax)}</div></div>
       <div class="tl-day">${day(d)}</div>
     </div>`;
   }).join('');
   return `<div class="st-scroll nx-scroll${past.length ? ' has-past' : ''}"><div class="tl nx-days">${fell}${b.days.map((d, i) => {
-    const [n, dy] = per(d), v = d.snow ?? 0, tot = d.snow == null ? '–' : val(v), type = dayType(b, d.date);
-    return `<div class="tl-col${i === 5 || i === 10 ? ' wk' : ''}${i === 0 && past.length ? ' now' : ''}${v < 0.5 ? ' dry' : ''}${v >= POWDER_IN - 0.5 ? ' pow' : ''}" ${pick ? `role="button" tabindex="0" aria-pressed="${d.date === pick}" data-day="${d.date}"` : 'role="group"'} aria-label="${dow(d.date)} ${dom(d.date)}: ${tot}${type ? `, ${type.name}` : ''}">
-      <div class="tl-plot"><b class="tl-tot${v >= POWDER_IN - 0.5 ? ' c-pow' : ''}">${tot}</b><div class="tl-bars">${n || dy ? bar(n, 'moon') + bar(dy, 'sun') : bar(d, '')}</div></div>
-      <div class="tl-day">${day(d)}</div>${dayTile(type)}
+    const [n, dy] = per(d), v = d.snow ?? 0, tot = d.snow == null ? '–' : val(v), type = dayType(b, d.date), part = split(n, dy, v);
+    return `<div class="tl-col${i === 5 || i === 10 ? ' wk' : ''}${i === 0 && past.length ? ' now' : ''}${one(v) ? '' : ' dry'}${isPow(v) ? ' pow' : ''}" ${pick ? `role="button" tabindex="0" aria-pressed="${d.date === pick}" data-day="${d.date}"` : 'role="group"'} aria-label="${dow(d.date)} ${dom(d.date)}: ${tot}${type ? `, ${type.name}` : ''}">
+      <div class="tl-plot"><b class="tl-tot${isPow(v) ? ' c-pow' : ''}">${tot}</b><div class="tl-bars">${n || dy ? bar(n, 'moon', max, part[0]) + bar(dy, 'sun', max, part[1]) : bar(d, '')}</div></div>
+      <div class="tl-day">${day(d)}</div>${dayTile(type)}${stacked && isPow(v) ? '<i class="fall"><i></i><i></i><i></i></i>' : ''}
     </div>`;
   }).join('')}</div></div>`;
 }
@@ -113,7 +124,7 @@ const initials = n => { const w = n.replace(/[^\p{L}\s-]/gu, '').split(/[\s-]+/)
 const resortBadge = r => `<span class="rbadge ${AREA[r.canyon] || 'other'}" aria-hidden="true">${INITIALS[r.id] || initials(r.name)}${r.logo ? `<img src="${r.logo}" alt="" onerror="this.remove()">` : ''}</span>`;
 
 // How to read a column: the numbers are new snow, not temperatures
-const snowKey = () => `<p class="sb-key"><b>New snow, ${U.metric ? 'cm' : 'inches'}.</b> Forecast for mid-mountain (height on each card). Big number: that ski day's total. ${ICON.moon} overnight before it (6 pm–6 am) + ${ICON.sun} during the day (6 am–6 pm).</p>`;
+const snowKey = (where = 'height on each card') => `<p class="sb-key"><b>New snow, ${U.metric ? 'cm' : 'inches'}.</b> Forecast for mid-mountain (${where}). Big number: that ski day's total. ${ICON.moon} overnight before it (6 pm–6 am) + ${ICON.sun} during the day (6 am–6 pm).</p>`;
 const snowLegend = () => `<div class="sb-legend"><span><i class="t-snow"></i>Snow</span><span><i class="t-mix"></i>Mix</span><span><i class="t-rain"></i>Rain</span><span><i class="t-pow"></i>${U.powderTxt()}+ day</span><span class="sb-unit">${U.snowName}</span></div>`;
 
 // Weather glyph for a period or hour: inline SVG from theme.js, with a text name for screen readers

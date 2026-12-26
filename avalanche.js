@@ -46,8 +46,11 @@ const alpsDay = (ms = Date.now()) => new Intl.DateTimeFormat('en-CA', { timeZone
 const dayShift = (d, n) => { const t = new Date(d + 'T12:00:00Z'); t.setUTCDate(t.getUTCDate() + n); return t.toISOString().slice(0, 10); };
 // Only the Alps' plain, :high and :low keys are kept, so a day is a few kB to save
 const ALPS_ID = /^(AT|CH|DE-BY|FR|IT|SI)/;
-const dayFiles = {};
+const dayFiles = {}, dayAt = {};
 function ratingsFor(date) {
+  // Today's is asked for again after half an hour: services update it during the day
+  if (date === alpsDay() && Date.now() - (dayAt[date] || 0) > 30 * 60e3) delete dayFiles[date];
+  if (!dayFiles[date]) dayAt[date] = Date.now();
   dayFiles[date] ||= fetch(RATINGS(date), { signal: AbortSignal.timeout(15000) })
     .then(r => { if (!r.ok) throw new Error(`${r.status} from the EAWS feed`); return r.json(); })
     .then(j => Object.fromEntries(Object.entries(j.maxDangerRatings || {}).filter(([k]) => ALPS_ID.test(k) && !/:(am|pm)$/.test(k) && !/:(high|low):/.test(k))))

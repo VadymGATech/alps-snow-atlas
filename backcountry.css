@@ -110,7 +110,7 @@ body.bc.full .offline-bar { top: auto; bottom: calc(env(safe-area-inset-bottom) 
 .tab { overflow-y: auto; padding: 4px 14px calc(16px + env(safe-area-inset-bottom)); flex: 1 1 auto; min-height: 0; overscroll-behavior: contain; font-size: var(--fs-md); }
 .tab[hidden] { display: none; }
 .tab h3 { font-size: var(--fs-md); margin: 16px 0 6px; }
-.tab .hint { font-size: var(--fs-sm); }
+
 .tab summary { min-height: 44px; display: flex; align-items: center; }
 .tab details { border-top: 1px solid var(--line); margin-top: 10px; }
 
@@ -132,7 +132,7 @@ body.bc.full .offline-bar { top: auto; bottom: calc(env(safe-area-inset-bottom) 
 .sw::after { content: ""; position: absolute; top: 2px; left: 2px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: transform .15s; }
 .mrow[aria-pressed="true"] .sw { background: var(--accent); border-color: var(--accent); }
 .mrow[aria-pressed="true"] .sw::after { transform: translateX(18px); }
-.mlinks { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 4px 0 2px; }
+.mlinks { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin: 4px 0 2px; }
 .mlinks a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 62px; border-radius: var(--r-md); background: var(--surface-2); border: 1px solid var(--line); color: var(--muted); text-decoration: none; font-size: var(--fs-sm); font-weight: 700; }
 .mlinks i { display: grid; } .mlinks svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .mrow .dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: #ffcf4a; }
@@ -180,21 +180,15 @@ body.bc.full .offline-bar { top: auto; bottom: calc(env(safe-area-inset-bottom) 
 .ates-key { display: flex; gap: 10px; font-size: 11px; color: var(--muted); margin-top: 4px; flex-wrap: wrap; }
 .ates-key i { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 3px; vertical-align: -1px; }
 .uac-chip { font-size: 11px; padding: 2px 7px; border-radius: 10px; white-space: nowrap; font-weight: 600; }
-.uac-chip.Green { background: var(--green); color: #06170a; }
-.uac-chip.Yellow { background: var(--yellow); color: #1d1700; }
-.uac-chip.Orange { background: var(--orange); color: #1f0f00; }
-.uac-chip.Red { background: var(--red); color: #fff; }
+
 .uac-chip.part { background: transparent; border: 1.5px solid; }
-.uac-chip.part.Green { color: var(--green); } .uac-chip.part.Yellow { color: var(--yellow); }
-.uac-chip.part.Orange { color: var(--orange); } .uac-chip.part.Red { color: #ff7a6e; }
-.tour-group { font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin: 14px 0 6px; font-weight: 600; }
-.tour-group:first-child { margin-top: 4px; }
+
 .linkish { background: none; border: 0; color: var(--accent); padding: 0; cursor: pointer; font: inherit; text-align: left; }
 
 /* ---------- Learn more (tour card) ---------- */
 .guide { margin: 6px 0 12px; }
 .guide:empty { display: none; }
-.guide-head { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 12px; margin: 6px 0; }
+
 .guide details { padding: 6px 0; }
 .guide summary { font-weight: 700; font-size: 14px; }
 .guide p { font-size: 13px; line-height: 1.45; margin: 6px 0; }
@@ -385,3 +379,11 @@ html.avy-open .tabbar { visibility: hidden; }
 .avy-split i { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 10px; font-style: normal; font-weight: 800; }
 .avy-src { margin: -6px 0 12px; font-size: var(--fs-xs); }
 .readout { max-width: calc(100% - 20px); }
+
+.map-btn[hidden] { display: none; }
+/* landscape phones: scale, credits and the readout sit left of the map buttons, not over them */
+@media (max-height: 480px) {
+  .maplibregl-ctrl-bottom-right { right: 66px; left: 130px; bottom: calc(env(safe-area-inset-bottom) + 12px); }
+  .readout { right: 76px; left: 140px; max-width: none; bottom: calc(env(safe-area-inset-bottom) + 84px); }
+}
+.maplibregl-user-location-dot .heading { position: absolute; left: 50%; top: 50%; width: 0; height: 0; margin: -22px 0 0 -8px; border: 8px solid transparent; border-top: 0; border-bottom: 13px solid #1da1f2; transform-origin: 8px 22px; }

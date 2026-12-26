@@ -163,6 +163,13 @@
   if ('serviceWorker' in navigator) {
     const updating = !!navigator.serviceWorker.controller;
     navigator.serviceWorker.addEventListener('controllerchange', () => { if (updating && performance.now() < 15000) location.reload(); });
-    addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+    addEventListener('load', () => navigator.serviceWorker.register('sw.js').then(reg => {
+      // An installed app is resumed for days without a page load: look for a new version then too
+      let at = Date.now();
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden || Date.now() - at < 3600e3) return;
+        at = Date.now(); reg.update().catch(() => {});
+      });
+    }).catch(() => {}));
   }
 })();
