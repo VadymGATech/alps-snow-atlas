@@ -670,7 +670,7 @@ function applyLayerToggles() {
   const vis = (ids, v) => ids.forEach(id => map.getLayer(id) && map.setLayoutProperty(id, 'visibility', v ? 'visible' : 'none'));
   vis(['avy-fill', 'avy-line', 'avy-label'], on('avypaths'));
   vis(['zones-fill', 'zones-line', 'zones-label'], on('zones'));
-  vis(['pistes'], on('pistes'));
+  vis(['pistes', 'runs-hit', 'run-pick-case', 'run-pick-line', 'run-dots', 'run-dots-label'], on('pistes'));
   vis(['trails'], on('trails'));
   vis(['ates'], on('ates'));
   vis(['runout'], on('runout'));

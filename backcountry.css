@@ -387,3 +387,36 @@ html.avy-open .tabbar { visibility: hidden; }
   .readout { right: 76px; left: 140px; max-width: none; bottom: calc(env(safe-area-inset-bottom) + 84px); }
 }
 .maplibregl-user-location-dot .heading { position: absolute; left: 50%; top: 50%; width: 0; height: 0; margin: -22px 0 0 -8px; border: 8px solid transparent; border-top: 0; border-bottom: 13px solid #1da1f2; transform-origin: 8px 22px; }
+
+/* ---------- a tapped ski run (runs.js) ---------- */
+.run-card {
+  position: absolute; z-index: 5; left: 0; right: 0; bottom: 0; padding: 12px 14px calc(env(safe-area-inset-bottom) + 12px);
+  background: var(--panel); border: 1px solid var(--line); border-bottom: 0; border-radius: 22px 22px 0 0;
+  backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); box-shadow: 0 -6px 30px rgba(0, 0, 0, 0.4); animation: sheet-up .25s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.run-card[hidden] { display: none; }
+.run-card header { display: flex; align-items: center; gap: 10px; }
+.run-card header > div { flex: 1; min-width: 0; }
+.run-card h2 { margin: 0; font-family: var(--font-display); font-size: 19px; font-weight: 800; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.run-card header small { color: var(--muted); font-size: var(--fs-sm); font-weight: 650; }
+.run-card header .icon-btn { flex: none; width: 44px; height: 44px; }
+.run-chip { flex: none; display: grid; place-items: center; min-width: 32px; height: 32px; padding: 0 5px; box-sizing: border-box; border-radius: 16px; background: var(--run); border: 2px solid #fff; color: #fff; font-style: normal; font-size: 13px; font-weight: 800; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.35); }
+.run-stats { display: grid; grid-template-columns: 1.5fr 1fr 1.2fr 1.2fr; gap: 8px; margin: 10px 0 8px; }
+.run-stats b { display: block; font-family: var(--font-display); font-size: 20px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.15; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.run-stats div:first-child b { font-size: 26px; line-height: 0.9; }
+.run-stats div { display: flex; flex-direction: column; justify-content: flex-end; min-width: 0; }
+.run-stats b small { margin-left: 5px; font-size: 14px; color: var(--muted); }
+.run-stats span { color: var(--muted); font-size: var(--fs-xs); font-weight: 650; white-space: nowrap; }
+.run-at { margin: 0 0 2px; min-height: 20px; font-size: var(--fs-sm); font-weight: 650; font-variant-numeric: tabular-nums; }
+.run-card svg[role] { display: block; width: 100%; height: 104px; touch-action: none; cursor: crosshair; border-radius: 6px; }
+.run-ln { fill: none; stroke: var(--text); stroke-width: 2; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+.run-max { fill: none; stroke: var(--text); stroke-width: 4; vector-effect: non-scaling-stroke; }
+.run-x { stroke: #2ee6ff; stroke-width: 2; vector-effect: non-scaling-stroke; }
+:root[data-theme="glare"] .run-x { stroke: #0a6c8c; }
+.run-key { display: flex; flex-wrap: wrap; gap: 3px 12px; margin-top: 7px; font-size: var(--fs-xs); font-weight: 650; }
+.run-key span { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+.run-key i { width: 11px; height: 11px; border-radius: 3px; box-shadow: 0 0 0 1px rgba(128, 128, 128, 0.5); }
+.run-key em { font-style: normal; color: var(--muted); font-variant-numeric: tabular-nums; }
+.run-src { margin: 7px 0 0; color: var(--muted); font-size: 11px; line-height: 1.35; }
+@media (min-width: 900px) { .run-card { left: 10px; right: auto; bottom: calc(env(safe-area-inset-bottom) + 78px); width: 400px; box-sizing: border-box; border-bottom: 1px solid var(--line); border-radius: var(--r-lg); } }
+@media (max-width: 899px) { body.run-open .bc-bottom, body.run-open .readout, body.run-open .maplibregl-ctrl-bottom-right { visibility: hidden; } }
