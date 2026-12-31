@@ -420,3 +420,5 @@ html.avy-open .tabbar { visibility: hidden; }
 .run-src { margin: 7px 0 0; color: var(--muted); font-size: 11px; line-height: 1.35; }
 @media (min-width: 900px) { .run-card { left: 10px; right: auto; bottom: calc(env(safe-area-inset-bottom) + 78px); width: 400px; box-sizing: border-box; border-bottom: 1px solid var(--line); border-radius: var(--r-lg); } }
 @media (max-width: 899px) { body.run-open .bc-bottom, body.run-open .readout, body.run-open .maplibregl-ctrl-bottom-right { visibility: hidden; } }
+/* a phone held sideways: the card down the left side, scrolling if it must */
+@media (max-height: 500px) { .run-card { left: env(safe-area-inset-left); right: auto; bottom: 0; width: min(400px, 52vw); max-height: 100dvh; box-sizing: border-box; overflow-y: auto; border-radius: 0 var(--r-lg) 0 0; } }

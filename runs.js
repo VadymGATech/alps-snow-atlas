@@ -49,15 +49,16 @@ function runFacing(line) {
 /* ---------- map and card (not in the tests) ---------- */
 if (typeof map !== 'undefined') (() => {
   const card = document.getElementById('run-card'), canvas = () => map.getCanvas();
-  const wide = matchMedia('(min-width: 900px)'), hover = matchMedia('(hover: hover)');
+  // the card sits at the side on big screens and on a phone held sideways (backcountry.css), else at the bottom
+  const wide = matchMedia('(min-width: 900px), (max-height: 500px)'), hover = matchMedia('(hover: hover)');
   const empty = { type: 'FeatureCollection', features: [] };
-  let runs = null, picked = null, pts = null;
+  let runs = null, picked = null, pts = null, settle = null;
   const byId = new Map();
 
   const setData = (id, features) => map.getSource(id)?.setData(features ? { type: 'FeatureCollection', features } : empty);
   const feat = (type, coordinates, properties = {}) => ({ type: 'Feature', geometry: { type, coordinates }, properties });
 
-  map.once('style.load', () => {
+  const init = () => {
     const top = map.getLayer('zones-label') ? 'zones-label' : undefined;
     const W = (a, b) => ['interpolate', ['linear'], ['zoom'], 11, a, 16, b];
     const round = { 'line-join': 'round', 'line-cap': 'round' };
@@ -72,7 +73,9 @@ if (typeof map !== 'undefined') (() => {
     map.addLayer({ id: 'run-dots-label', type: 'symbol', source: 'run-dots', filter: ['has', 't'], layout: { 'text-field': ['get', 't'], 'text-font': ['Open Sans Semibold'], 'text-size': 14, 'text-offset': [0, -1.1], 'text-anchor': 'bottom', 'text-allow-overlap': true }, paint: { 'text-color': '#ffffff', 'text-halo-color': '#0b0f14', 'text-halo-width': 2 } });
     applyLayerToggles();
     load();
-  });
+  };
+  // app.js adds its layers as soon as the style loads, which can be before this file has even arrived
+  if (map.style && map.getLayer('pistes')) init(); else map.once('style.load', init);
 
   async function load() {
     try { const r = await fetch('data/runs.json'); if (!r.ok) throw new Error(r.status); runs = (await r.json()).runs; } catch { return; }   // the map works without them
@@ -104,6 +107,7 @@ if (typeof map !== 'undefined') (() => {
     const r = runAt(e.point);
     if (r) pick(r); else if (picked) close();
   });
+  map.on('movestart', e => { if (e.originalEvent && settle) { map.off('idle', settle); settle = null; } });
   let moving = 0;
   map.on('mousemove', e => {
     if (!hover.matches || !runs || e.originalEvent.buttons) return;
@@ -137,20 +141,25 @@ if (typeof map !== 'undefined') (() => {
     dots();
     // bring it into view above the card, only when part of it is hidden
     const b = pts.reduce((b, c) => [Math.min(b[0], c[0]), Math.min(b[1], c[1]), Math.max(b[2], c[0]), Math.max(b[3], c[1])], [180, 90, -180, -90]);
-    const box = canvas().getBoundingClientRect(), h = card.offsetHeight + 24;
-    const pad = wide.matches ? { top: 90, bottom: 60, left: 430, right: 90 } : { top: 80, bottom: h, left: 30, right: 74 };
+    const box = canvas().getBoundingClientRect(), h = Math.min(card.offsetHeight + 24, box.height - 200);
+    const pad = wide.matches ? { top: 80, bottom: 40, left: Math.min(430, box.width * 0.55), right: 80 } : { top: 80, bottom: h, left: 30, right: 74 };
     const hidden = pts.some(c => { const p = map.project(c); return p.x < pad.left || p.x > box.width - pad.right || p.y < pad.top || p.y > box.height - pad.bottom; });
     if (!hidden) return;
-    // MapLibre fits the run at the old centre's height. Once there, put the centre on its own ground (app.js
-    // does the same after a GPS move), then slide the run clear of the card if it still pokes under it
-    map.once('moveend', () => {
+    // MapLibre fits the run as if the ground were flat. Once the mountains there are drawn, slide it clear of
+    // the card if it still pokes under it, unless a finger has moved the map since
+    if (settle) map.off('idle', settle);
+    const token = settle = () => {
+      if (settle !== token) return;
+      if (map.isMoving()) { setTimeout(token, 500); return; }
+      map.off('idle', token); settle = null;
       if (picked !== r) return;
-      map.jumpTo({ center: map.getCenter() });
       const q = pts.map(c => map.project(c)), ys = q.map(p => p.y), xs = q.map(p => p.x);
       const over = (lo, hi, a, b) => hi - lo > b - a ? (lo + hi - a - b) / 2 : lo < a ? lo - a : hi > b ? hi - b : 0;
       const dx = over(Math.min(...xs), Math.max(...xs), pad.left, box.width - pad.right), dy = over(Math.min(...ys), Math.max(...ys), pad.top, box.height - pad.bottom);
       if (Math.hypot(dx, dy) > 8) map.panBy([dx, dy], { duration: 300 });
-    });
+    };
+    map.on('idle', token);
+    setTimeout(token, 3000);   // 'idle' can wait a long time on a slow tile server
     map.fitBounds([[b[0], b[1]], [b[2], b[3]]], { padding: pad, pitch: map.getPitch(), bearing: map.getBearing(), maxZoom: 15.5, duration: matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 800 });
   }
   function close() {
@@ -159,6 +168,7 @@ if (typeof map !== 'undefined') (() => {
     setData('run-pick'); setData('run-dots');
   }
   addEventListener('keydown', e => { if (e.key === 'Escape' && picked) close(); });
+  document.getElementById('menu-btn').addEventListener('click', () => { if (picked) close(); });   // they open in the same place
   document.querySelector('[data-layer="pistes"]')?.addEventListener('click', () => { if (!on()) close(); });
 
   // The white dot marks the steepest stretch; the blue one follows a finger on the profile
