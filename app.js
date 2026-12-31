@@ -244,6 +244,9 @@ map.on('rotate', drawNeedle);
 // MapLibre leaves the view at the old ground height after a GPS move, so the dot climbs off the screen
 // on a lift: put the centre back on the ground. Your own zoom is kept between fixes.
 map.on('moveend', e => { if (e.geolocateSource && !e.settled) map.jumpTo({ center: map.getCenter() }, { geolocateSource: true, settled: true }); });
+// MapLibre 5.24 also stops following the ground after any move of its own (easeTo, fitBounds), so a view that
+// arrives before its heights have loaded stayed at sea level, inside the mountain: a black map
+map.on('moveend', () => { map._elevationFreeze = false; map.triggerRepaint(); });
 map.on('zoomend', e => { if (!e.geolocateSource && geo._watchState === 'ACTIVE_LOCK') geo.options.fitBoundsOptions.maxZoom = map.getZoom(); });
 // The map credits start folded to their (i) button instead of covering the map
 const foldCredits = () => document.querySelector('.maplibregl-ctrl-attrib.maplibregl-compact-show')?.classList.remove('maplibregl-compact-show');
@@ -670,7 +673,7 @@ function applyLayerToggles() {
   const vis = (ids, v) => ids.forEach(id => map.getLayer(id) && map.setLayoutProperty(id, 'visibility', v ? 'visible' : 'none'));
   vis(['avy-fill', 'avy-line', 'avy-label'], on('avypaths'));
   vis(['zones-fill', 'zones-line', 'zones-label'], on('zones'));
-  vis(['pistes'], on('pistes'));
+  vis(['pistes', 'runs-hit', 'run-pick-case', 'run-pick-line', 'run-dots', 'run-dots-label'], on('pistes'));
   vis(['trails'], on('trails'));
   vis(['ates'], on('ates'));
   vis(['runout'], on('runout'));
