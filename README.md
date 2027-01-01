@@ -57,7 +57,7 @@ npx wrangler@4 deploy
 | Elevation, slope, aspect | AWS Terrain Tiles (Terrarium), calculated in the browser |
 | Base maps | OpenTopoMap (OpenStreetMap data, CC-BY-SA); Esri World Imagery |
 | Ski runs on the map | Lines: OpenStreetMap (ODbL). Heights along them: swissALTI3D (swisstopo), RGE ALTI (IGN), AWS Terrain Tiles elsewhere. Built by `tools/ski_runs.py` |
-| Open and closed runs and lifts | The resort's own list on portesdusoleil.com, read every 15 minutes by `.github/workflows/open-status.yml` into the `live` branch. Names are tied to OpenStreetMap lines by `tools/open_map.js`; add a resort in `tools/open_map.json` |
+| Open and closed runs and lifts | The resort's own list on portesdusoleil.com, read on request by `.github/workflows/open-status.yml` into the `live` branch. Names are tied to OpenStreetMap lines by `tools/open_map.js`; add a resort in `tools/open_map.json` |
 | Forecast models | Open-Meteo forecast and ensemble APIs, fetched live |
 | Avalanche danger | EAWS member services via static.avalanche.report/eaws_bulletins (daily max level per micro-region) |
 | Avalanche regions | EAWS micro-regions, gitlab.com/eaws/eaws-regions (CC0), simplified by `tools/eaws_regions.py` |

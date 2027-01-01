@@ -1,9 +1,7 @@
-# Every 15 minutes in ski hours, saves each resort's open / closed list to the `live` branch, where the map reads it.
+# When asked (Run workflow), and when the reader itself changes, saves each resort's open / closed list to the `live` branch, where the map reads it.
 # That branch holds only the newest list (one commit, replaced each time), so main and the site's deploys aren't touched.
 name: Open runs and lifts
 on:
-  schedule:
-    - cron: '7,22,37,52 6-16 * 1-4,12 *'   # UTC: 7:07 to 17:52 in winter in the Alps
   workflow_dispatch:
   push:
     branches: [main]
