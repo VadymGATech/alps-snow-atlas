@@ -2,7 +2,7 @@
  *
  *   node tools/open_fetch.js <folder> [id …]
  *
- * .github/workflows/open-status.yml runs this on a timer, because the resort's site only lets its own pages read it from a browser.
+ * .github/workflows/open-status.yml runs this when asked (there is no timer on purpose), because the resort's site only lets its own pages read it from a browser.
  * All Portes du Soleil resort pages share this layout. A page that doesn't look right is an error, never an empty list.
  */
 const fs = require('fs'), path = require('path');
