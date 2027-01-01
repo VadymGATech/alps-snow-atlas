@@ -475,7 +475,7 @@ function renderHeader() {
   document.querySelector('.tabs [data-tab="map"]').hidden = !!R.here;
   $('s-heights').hidden = !R.base_ft;
   $('tmap').hidden = !R.trailMap;
-  $('maplinks').innerHTML = `<a class="cam-link map-3d" href="backcountry?r=${encodeURIComponent(R.id)}"><span><b>${esc(R.name)} on the 3D map</b><small>Pistes, lifts and where you are</small></span>${ICON.chev || ''}</a>`
+  $('maplinks').innerHTML = (R.open_list ? `<a class="cam-link map-3d" href="backcountry?r=${encodeURIComponent(R.id)}&open=1"><span><b>What’s open now</b><small>Open and closed runs and lifts on the map</small></span>${ICON.chev || ''}</a>` : '') + `<a class="cam-link map-3d" href="backcountry?r=${encodeURIComponent(R.id)}"><span><b>${esc(R.name)} on the 3D map</b><small>Pistes, lifts and where you are</small></span>${ICON.chev || ''}</a>`
     + (R.maps || []).map(m => `<a class="cam-link" href="${esc(m.url)}" target="_blank" rel="noopener"><span><b>${esc(m.name)}</b></span>${ICON.external}</a>`).join('');
   // What fell and the NWS discussion are US sources: hidden until an Alps station feed is added
   document.querySelector('.tabs [data-tab="report"]').hidden = !R.snotel;

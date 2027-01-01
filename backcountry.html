@@ -38,6 +38,7 @@
   <!-- bottom of the map: the menu button, and the picked tour -->
   <div class="bc-bottom">
     <button id="menu-btn" class="map-btn menu-btn" aria-controls="panel" aria-expanded="false"><i data-icon="menu"></i><span>Menu</span></button>
+    <button id="open-btn" class="map-btn menu-btn" aria-controls="open-card" aria-expanded="false" hidden><i data-icon="lift"></i><span>Open now</span></button>
     <div id="tour-mini" class="tour-mini" hidden>
       <button id="tm-open" class="tm-open" aria-label="Open the tour"></button>
       <button id="tm-clear" class="tm-clear" aria-label="Clear the tour"><i data-icon="close"></i></button>
@@ -152,6 +153,9 @@
   <!-- a tapped ski run: steepness, drop, length and its profile (runs.js) -->
   <section id="run-card" class="run-card" aria-label="Ski run" hidden></section>
 
+  <!-- which runs and lifts are open (open.js) -->
+  <section id="open-card" class="open-card" aria-label="Open now" hidden></section>
+
   <div id="readout" class="readout" aria-live="off"></div>
 
   <script src="lib/maplibre-gl-5.24.0.js"></script>
@@ -162,6 +166,7 @@
   <script src="avalanche.js"></script>
   <script src="app.js"></script>
   <script src="runs.js"></script>
+  <script src="open.js"></script>
   <script src="risk.js"></script>
 </body>
 </html>

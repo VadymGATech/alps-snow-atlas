@@ -77,9 +77,13 @@ if (typeof map !== 'undefined') (() => {
   // app.js adds its layers as soon as the style loads, which can be before this file has even arrived
   if (map.style && map.getLayer('pistes')) init(); else map.once('style.load', init);
 
+  // open.js draws on these lines too
+  let ready;
+  globalThis.skiRuns = new Promise(r => { ready = r; });
   async function load() {
-    try { const r = await fetch('data/runs.json'); if (!r.ok) throw new Error(r.status); runs = (await r.json()).runs; } catch { return; }   // the map works without them
+    try { const r = await fetch('data/runs.json'); if (!r.ok) throw new Error(r.status); runs = (await r.json()).runs; } catch { ready([]); return; }   // the map works without them
     for (const r of runs) { r.line = runLine(r.g); r.g = null; byId.set(r.i, r); }
+    ready(runs);
     setData('runs', runs.map(r => feat('LineString', r.line, { i: r.i })));
     if (!store.get('runHint', false) && on()) { const el = document.getElementById('readout'); if (!el.textContent) { el.textContent = 'Tap a run to see how steep it is'; setTimeout(() => { if (/^Tap a run/.test(el.textContent)) el.textContent = ''; }, 9000); } }
   }
@@ -104,6 +108,7 @@ if (typeof map !== 'undefined') (() => {
     return best;
   }
   map.on('click', e => {
+    if (globalThis.openLiftAt?.(e.point)) return;   // a lift, not a run
     const r = runAt(e.point);
     if (r) pick(r); else if (picked) close();
   });
@@ -196,7 +201,7 @@ if (typeof map !== 'undefined') (() => {
     }
     const line = z.map((v, i) => `${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join(' ');
     const title = r.n || (r.r ? `Run ${r.r}` : 'Unnamed run');
-    const tags = [r.raw && 'Not groomed', r.lit && 'Floodlit', `Heads ${runFacing(r.line)}`].filter(Boolean).join(' · ');
+    const tags = [globalThis.openTag?.(r.i), r.raw && 'Not groomed', r.lit && 'Floodlit', `Heads ${runFacing(r.line)}`].filter(Boolean).join(' · ');
     const used = RUN_BANDS.map((b, k) => [b, s.share[k]]).filter(([, v]) => v >= 0.005);
     const stat = (v, l) => `<div><b>${v}</b><span>${l}</span></div>`;
     card.style.setProperty('--run', dc);

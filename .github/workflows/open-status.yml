@@ -1,0 +1,42 @@
+# Every 15 minutes in ski hours, saves each resort's open / closed list to the `live` branch, where the map reads it.
+# That branch holds only the newest list (one commit, replaced each time), so main and the site's deploys aren't touched.
+name: Open runs and lifts
+on:
+  schedule:
+    - cron: '7,22,37,52 6-16 * 1-4,12 *'   # UTC: 7:07 to 17:52 in winter in the Alps
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['tools/open_*', '.github/workflows/open-status.yml']
+  pull_request:   # only checks that the pages can be read
+    paths: ['tools/open_*', '.github/workflows/open-status.yml']
+permissions:
+  contents: write
+concurrency: open-status
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Bring the last lists
+        run: |
+          mkdir -p /tmp/live
+          if git fetch --depth 1 origin live; then git archive FETCH_HEAD | tar -x -C /tmp/live; fi
+      - name: Read the resort pages
+        id: read
+        continue-on-error: true   # one resort's page failing must not hold back the others
+        run: node tools/open_fetch.js /tmp/live
+      - name: Save to the live branch
+        if: github.event_name != 'pull_request'
+        run: |
+          cd /tmp/live
+          git init -q -b live
+          git add -A
+          git -c user.name=github-actions -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -qm "Open runs and lifts"
+          git -c http.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)" push -qf "https://github.com/$GITHUB_REPOSITORY" live
+        env:
+          TOKEN: ${{ github.token }}
+      - name: Report a page that couldn't be read
+        if: steps.read.outcome == 'failure'
+        run: exit 1
