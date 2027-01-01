@@ -467,6 +467,7 @@
     "region": "FR-01",
     "name": "Chablais"
    },
+   "open_list": true,
    "maps": [
     {
      "name": "Avoriaz piste maps",

@@ -8,7 +8,7 @@
 // tiles (/tiles/) go in a third, kept across deploys too (in the shell cache a deploy wiped them):
 // bump TERRAIN when tools/terrain_wasatch.py rebuilds them, so phones drop the old ones.
 // On GitHub Pages nothing stamps a version in: bump this number with every change so phones update
-const CACHE = 'alps-shell-v25';
+const CACHE = 'alps-shell-v26';
 // Big files that hardly ever change, kept across deploys. Bump STATIC when one of them changes.
 const STATIC = 'alps-static-v1';
 const TILES = 'alps-tiles-v1';
@@ -17,8 +17,8 @@ const TILE_MAX = 4000;           // entries kept (about 80 KB each, so about 320
 // The pages can't run without these: a deploy installs with all of them or not at all
 const SHELL = [
   './', 'home.css', 'backcountry', 'backcountry.css', 'app.css', 'app.js', 'dem.js', 'tile-worker.js',
-  'risk.js', 'runs.js', 'avalanche.js', 'forecast', 'forecast.css', 'forecast.js', 'forecast-data.js', 'snow.js', 'units.js',
-  'snowbars.js', 'daytypes.js', 'skis.js', 'theme.js', 'resorts', 'resorts.css', 'resorts.js', 'data/resorts.json',
+  'risk.js', 'runs.js', 'open.js', 'avalanche.js', 'forecast', 'forecast.css', 'forecast.js', 'forecast-data.js', 'snow.js', 'units.js',
+  'snowbars.js', 'daytypes.js', 'skis.js', 'theme.js', 'resorts', 'resorts.css', 'resorts.js', 'data/resorts.json', 'data/openmap.json',
 ];
 // Nice to have offline: one missing doesn't stop the update
 const EXTRA = [

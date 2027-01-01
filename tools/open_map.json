@@ -1,0 +1,20 @@
+{
+  "avoriaz": {
+    "page": "https://en.portesdusoleil.com/in-winter/openings-slopes-and-lifts/avoriaz-1800-ski-lifts/",
+    "box": [6.70, 46.165, 6.82, 46.217],
+    "alias": {
+      "run|alpages": ["Alpages"],
+      "run|alpage de seraussaix": ["L'Alpage"],
+      "run|1 glisse": ["Proclou 1re Glisse"],
+      "run|champ ski plateau": ["Champ de ski Plateau 1", "Champ de ski Plateau 2"],
+      "run|bleue d'arare": ["Bleue d'Arare"],
+      "run|bleue snowpark": ["Snowpark Arare"],
+      "run|crozats snowcross": ["Snowcross Crosats"],
+      "lift|tlc super": ["Super-Morzine"],
+      "lift|tph prodains 3s": ["Prodains Express 3S"],
+      "park|snowpark lil stash": ["Lil'Stash"],
+      "park|snowpark arare": ["Arare"],
+      "park|snowpark chapelle": ["Chapelle", "Snowpark Chapelle"]
+    }
+  }
+}
