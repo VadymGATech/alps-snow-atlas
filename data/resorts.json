@@ -508,6 +508,7 @@
     "region": "FR-01",
     "name": "Chablais"
    },
+   "open_list": true,
    "maps": [
     {
      "name": "Portes du Soleil map (all resorts)",
@@ -544,6 +545,7 @@
     "region": "FR-01",
     "name": "Chablais"
    },
+   "open_list": true,
    "maps": [
     {
      "name": "Les Gets piste map",
@@ -584,6 +586,7 @@
     "region": "FR-01",
     "name": "Chablais"
    },
+   "open_list": true,
    "maps": [
     {
      "name": "Portes du Soleil map (all resorts)",
@@ -620,6 +623,7 @@
     "region": "FR-01",
     "name": "Chablais"
    },
+   "open_list": true,
    "maps": [
     {
      "name": "Portes du Soleil map (all resorts)",
@@ -656,6 +660,7 @@
     "region": "FR-01",
     "name": "Chablais"
    },
+   "open_list": true,
    "maps": [
     {
      "name": "Portes du Soleil map (all resorts)",
@@ -692,6 +697,7 @@
     "region": "FR-01",
     "name": "Chablais"
    },
+   "open_list": true,
    "maps": [
     {
      "name": "Portes du Soleil map (all resorts)",
@@ -728,6 +734,7 @@
     "region": "FR-01",
     "name": "Chablais"
    },
+   "open_list": true,
    "maps": [
     {
      "name": "Portes du Soleil map (all resorts)",
@@ -764,6 +771,7 @@
     "region": "CH-1312",
     "name": "Monthey-Val d'Illiez"
    },
+   "open_list": true,
    "maps": [
     {
      "name": "Portes du Soleil map (all resorts)",
@@ -800,6 +808,7 @@
     "region": "CH-1312",
     "name": "Monthey-Val d'Illiez"
    },
+   "open_list": true,
    "maps": [
     {
      "name": "Portes du Soleil map (all resorts)",
@@ -836,6 +845,7 @@
     "region": "CH-1312",
     "name": "Monthey-Val d'Illiez"
    },
+   "open_list": true,
    "maps": [
     {
      "name": "Portes du Soleil map (all resorts)",
@@ -872,6 +882,7 @@
     "region": "CH-1311",
     "name": "Vouvry"
    },
+   "open_list": true,
    "maps": [
     {
      "name": "Portes du Soleil map (all resorts)",

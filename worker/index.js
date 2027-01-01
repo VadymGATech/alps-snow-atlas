@@ -5,6 +5,8 @@
 // many people. The Wasatch original's nightly scorecard, Alta report and powder alerts aren't here.
 
 import resortsCfg from '../data/resorts.json';
+import openMap from '../data/openmap.json';
+import openParse from '../tools/open_parse.js';
 
 const OM_UP = {
   forecast: 'https://api.open-meteo.com/v1/forecast',
@@ -19,6 +21,8 @@ export default {
     if (url.pathname === '/sw.js') return stampedServiceWorker(request, env);
     const om = url.pathname.match(/^\/api\/om\/(forecast|ensemble|previous)$/);
     if (om) return openMeteo(url, om[1]);
+    const open = url.pathname.match(/^\/api\/open\/(\w[\w-]*)$/);
+    if (open) return openList(open[1]);
     if (url.pathname.startsWith('/api/')) return new Response('Not found', { status: 404 });
     return env.ASSETS.fetch(request);
   },
@@ -48,4 +52,20 @@ async function openMeteo(url, kind) {
   const res = new Response(r.body, { headers: { 'content-type': 'application/json', 'cache-control': `public, max-age=${OM_MAX_AGE}` } });
   await cache.put(key, res.clone());
   return res;
+}
+
+// A resort's open / closed list, read fresh when the map's "Check now" is pressed (open.js, OPEN_WORKER), at most once a minute
+async function openList(id) {
+  const c = Object.hasOwn(openMap.resorts, id) && openMap.resorts[id];
+  const say = (body, status, age) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json', 'access-control-allow-origin': '*', 'cache-control': age ? `public, max-age=${age}` : 'no-store' } });
+  if (!c) return say({ error: 'not found' }, 404);
+  const key = new Request(`https://open.invalid/${id}`), hit = await caches.default.match(key);
+  if (hit) return hit;
+  try {
+    const r = await fetch(c.page, { headers: { 'User-Agent': 'alps-snow-atlas' }, signal: AbortSignal.timeout(20000) });
+    if (!r.ok) throw new Error(`${r.status} from the resort's page`);
+    const res = say({ at: Date.now(), items: openParse.parseOpen(await r.text()) }, 200, 60);
+    await caches.default.put(key, res.clone());
+    return res;
+  } catch (e) { return say({ error: String(e.message || e) }, 502); }
 }
