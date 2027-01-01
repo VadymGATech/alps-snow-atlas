@@ -439,7 +439,7 @@ html.avy-open .tabbar { visibility: hidden; }
 .op-sum { display: flex; align-items: center; gap: 16px; font-size: var(--fs-md); font-weight: 650; color: var(--muted); font-variant-numeric: tabular-nums; }
 .op-sum b { font-family: var(--font-display); font-size: 24px; font-weight: 800; color: var(--text); }
 .op-sum button { margin-left: auto; }
-.open-card button[data-act="more"], .open-card button[data-act="again"] { min-height: 44px; padding: 0 14px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--line); color: var(--text); font: inherit; font-size: var(--fs-sm); font-weight: 700; cursor: pointer; }
+.open-card button[data-act="more"], .open-card .op-check, .op-key-form button { min-height: 44px; padding: 0 14px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--line); color: var(--text); font: inherit; font-size: var(--fs-sm); font-weight: 700; cursor: pointer; }
 .op-key { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 6px; font-size: var(--fs-xs); font-weight: 650; }
 .op-key span { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
 .op-key i[class^="k-"] { width: 22px; height: 9px; box-sizing: border-box; border-radius: 5px; border: 2px solid #fff; background: #1c6fd6; box-shadow: 0 0 0 1px rgba(128, 128, 128, 0.5); }
@@ -456,7 +456,8 @@ i.op-open { background: #23803a; } i.op-soon { background: #9a6200; } i.op-close
 .op-list li u { flex: none; width: 11px; height: 11px; border-radius: 50%; border: 1.5px solid #fff; box-shadow: 0 0 0 1px rgba(128, 128, 128, 0.6); }
 .op-list li em { color: var(--muted); font-style: normal; font-size: var(--fs-xs); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .op-note { margin: 10px 0 4px; font-size: var(--fs-sm); color: var(--muted); }
-.open-pop .maplibregl-popup-content { padding: 8px 12px; border-radius: 12px; background: #0b1420; color: #fff; display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 650; }
+.open-pop .maplibregl-popup-content { padding: 8px 12px; border-radius: 12px; background: #0b1420; color: #fff; font-size: 13px; font-weight: 650; }
+.open-pop p { display: flex; align-items: center; gap: 8px; margin: 0; } .open-pop p + p { margin-top: 6px; }
 .open-pop .maplibregl-popup-tip { border-top-color: #0b1420; border-bottom-color: #0b1420; }
 .open-pop span { padding: 2px 7px; border-radius: 8px; } .open-pop .op-open { background: #23803a; } .open-pop .op-soon { background: #9a6200; } .open-pop .op-closed { background: #c5161d; }
 .open-pop small { font-variant-numeric: tabular-nums; }
@@ -465,3 +466,14 @@ i.op-open { background: #23803a; } i.op-soon { background: #9a6200; } i.op-close
 @media (max-height: 500px) { .open-card { right: auto; width: min(360px, 48vw); max-height: 100dvh; border-radius: 0 var(--r-lg) 0 0; } body.open-on .maplibregl-ctrl-bottom-right { bottom: calc(env(safe-area-inset-bottom) + 12px); } }
 body.open-on .alta-marker { display: none; }
 .open-pop .maplibregl-popup-content { white-space: nowrap; }
+.open-card .op-check { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.open-card .op-check:disabled { opacity: 0.5; }
+.op-list details { border-bottom: 1px solid var(--line); }
+.op-list summary { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 48px; cursor: pointer; font-size: var(--fs-md); }
+.op-list summary span { color: var(--muted); font-size: var(--fs-xs); font-weight: 650; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.op-note.op-warn { color: var(--orange); font-weight: 650; }
+.op-link { padding: 0; border: 0; background: none; color: var(--accent); font: inherit; text-decoration: underline; cursor: pointer; }
+.op-key-form { margin: 8px 0; padding: 10px 12px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--line); font-size: var(--fs-sm); overflow-y: auto; }
+.op-key-form ol { margin: 6px 0; padding-left: 20px; } .op-key-form li { margin: 4px 0; }
+.op-key-form div { display: flex; gap: 8px; } .op-key-form small { color: var(--muted); }
+.op-key-form input { flex: 1; min-width: 0; min-height: 44px; box-sizing: border-box; padding: 0 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); color: var(--text); font-size: 16px; }   /* under 16px iPhones zoom in */
